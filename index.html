@@ -1511,13 +1511,17 @@
         function ensureTenses(card) {
             const w = card.word || "word";
             const t = card.tenses || {};
-            return {
-                simplePresent: t.simplePresent || { en: card.example || `I use "${w}" every day.`, tr: card.meaning || w },
-                presentContinuous: t.presentContinuous || { en: `I am practicing "${w}" right now.`, tr: `${card.meaning || w} (şu an)` },
-                pastSimple: t.pastSimple || { en: `I used "${w}" yesterday.`, tr: `${card.meaning || w} (geçmiş)` },
-                future: t.future || { en: `I will use "${w}" tomorrow.`, tr: `${card.meaning || w} (gelecek)` },
-                presentPerfect: t.presentPerfect || { en: `I have already practiced "${w}".`, tr: `${card.meaning || w} (tamamlanmış)` }
-            };
+            const result = {};
+            if (t.simplePresent && t.simplePresent.en) {
+                result.simplePresent = t.simplePresent;
+            } else if (card.example) {
+                result.simplePresent = { en: card.example, tr: card.meaning || w };
+            }
+            if (t.presentContinuous && t.presentContinuous.en) result.presentContinuous = t.presentContinuous;
+            if (t.pastSimple && t.pastSimple.en) result.pastSimple = t.pastSimple;
+            if (t.future && t.future.en) result.future = t.future;
+            if (t.presentPerfect && t.presentPerfect.en) result.presentPerfect = t.presentPerfect;
+            return result;
         }
 
         function buildSentencePool(cards, tenseFilter) {
@@ -1677,12 +1681,12 @@
             cards.forEach((card) => {
                 const isDone = doneSet.has(card.word);
                 const tenses = ensureTenses(card);
-                const currentTenseKey = selectedTenseByWord[card.word] || "simplePresent";
-                const currentTenseObj = tenses[currentTenseKey];
-
-                const el = document.createElement("div");
-                el.className = "mission-card" + (isDone ? " done" : "");
-
+                const availableKeys = TENSE_META.map((m) => m.key).filter((k) => tenses[k]);
+                const fallbackKey = availableKeys[0] || "simplePresent";
+                const currentTenseKey = (selectedTenseByWord[card.word] && tenses[selectedTenseByWord[card.word]])
+                    ? selectedTenseByWord[card.word]
+                    : fallbackKey;
+                const currentTenseObj = tenses[currentTenseKey] || { en: card.example || card.word, tr: card.meaning };
                 const top = document.createElement("div");
                 top.className = "mission-card-top";
                 top.innerHTML = `
@@ -1738,7 +1742,7 @@
 
                 const tTabs = document.createElement("div");
                 tTabs.className = "tense-tabs";
-                TENSE_META.forEach((tm) => {
+                TENSE_META.filter((tm) => tenses[tm.key]).forEach((tm) => {
                     const tb = document.createElement("button");
                     tb.type = "button";
                     tb.className = "tense-chip" + (tm.key === currentTenseKey ? " active" : "");
@@ -2054,6 +2058,7 @@
 
                 TENSE_META.forEach((tm) => {
                     const obj = tenses[tm.key];
+                    if (!obj) return;
                     const row = document.createElement("div");
                     row.className = "tense-row";
                     row.innerHTML = `
