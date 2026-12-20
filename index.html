@@ -173,9 +173,7 @@
 
         .hidden { display: none !important; }
 
-        .fade-in {
-            animation: fadeIn 0.22s ease;
-        }
+        .fade-in { animation: fadeIn 0.22s ease; }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
@@ -800,10 +798,18 @@
             margin-bottom: 14px;
         }
 
+        .manager-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
         .manager-title {
             font-size: 13px;
             font-weight: 800;
-            margin-bottom: 10px;
             color: #1e293b;
         }
 
@@ -863,7 +869,7 @@
             <div class="brand-badge">EN</div>
             <div>
                 <h1>English Learning Tool</h1>
-                <p id="header-subtitle">Day-by-Day Sessions • 5 Tenses • 1000+ Word Pool</p>
+                <p id="header-subtitle">Day-by-Day Sessions • Daily Life &amp; Work • Polite &amp; Natural</p>
             </div>
         </div>
         <div class="header-actions">
@@ -892,7 +898,7 @@
                 <div>
                     <span class="chip">📅 Flexible Day Pack</span>
                     <h2>Daily Sessions</h2>
-                    <p>Work through each pack at your own pace—repeat Day 1 for as many days as you need before advancing.</p>
+                    <p>Polite, warm, and natural English for Daily Life and Work—repeat any Day session as often as you need.</p>
                 </div>
                 <div class="mission-cta-row">
                     <button id="btn-mission-word-quiz" type="button" class="btn-check">🧠 Session Word Quiz</button>
@@ -920,7 +926,7 @@
                 <button id="btn-reroll-pack" type="button" class="btn-soft">🎲 Shuffle New Pack</button>
             </div>
 
-            <div id="mission-scenario-bar" class="scenario-bar" role="group" aria-label="Scenario filter"></div>
+            <div id="mission-scenario-bar" class="scenario-bar" role="group" aria-label="Category filter"></div>
 
             <div class="mission-summary">
                 <div id="mission-progress-text" style="font-size:13px;font-weight:700;color:#334155;">0 / 10 completed</div>
@@ -938,7 +944,7 @@
                 <p id="start-desc">Practice with your current Day session or the entire active set.</p>
             </div>
 
-            <div class="section-label" style="text-align:center;">Scenario Filter</div>
+            <div class="section-label" style="text-align:center;">Category Filter</div>
             <div id="quiz-scenario-bar" class="scenario-bar" style="justify-content:center;margin-bottom:14px;"></div>
 
             <div class="section-label" style="text-align:center;">Question Source</div>
@@ -1092,11 +1098,11 @@
                 <div>
                     <span class="chip">🕒 5 Core Tenses</span>
                     <h2>Tense Browser</h2>
-                    <p>Review words across Simple Present, Continuous, Past Simple, Future, and Present Perfect.</p>
+                    <p>Review polite, natural sentences across Simple Present, Continuous, Past Simple, Future, and Present Perfect.</p>
                 </div>
-                <input id="tense-search" type="search" class="field-input" style="max-width:240px;" placeholder="Search word, scenario, or meaning...">
+                <input id="tense-search" type="search" class="field-input" style="max-width:240px;" placeholder="Search word or meaning...">
             </div>
-            <div id="tenses-scenario-bar" class="scenario-bar" role="group" aria-label="Tense scenario filter"></div>
+            <div id="tenses-scenario-bar" class="scenario-bar" role="group" aria-label="Tense category filter"></div>
             <div id="tenses-list" class="mission-grid"></div>
         </section>
 
@@ -1106,53 +1112,58 @@
                 <div>
                     <span class="chip">📦 localStorage • 1000+ Pool</span>
                     <h2>Sets &amp; Archive</h2>
-                    <p>Create sets, archive completed datasets before importing new ones, restore anytime, and export backups.</p>
+                    <p>Create sets, archive old datasets, bulk delete archived sets, and import clean JSON packs.</p>
                 </div>
                 <button id="btn-reset-defaults" type="button" class="btn-danger">Reset Defaults</button>
             </div>
 
             <div class="manager-block">
-                <div class="manager-title">Active Set &amp; Create New</div>
+                <div class="manager-title-row">
+                    <div class="manager-title">Active Set &amp; Create New</div>
+                </div>
                 <div class="inline-row" style="margin-bottom:10px;">
                     <select id="select-active-set" class="field-select"></select>
                     <button id="btn-archive-set" type="button" class="btn-soft">🗄️ Archive Set</button>
                     <button id="btn-delete-set" type="button" class="btn-danger hidden">Delete</button>
                 </div>
                 <div class="inline-row">
-                    <input id="input-new-set-name" type="text" class="field-input" placeholder="New set name (e.g. Work Meetings)">
+                    <input id="input-new-set-name" type="text" class="field-input" placeholder="New set name (e.g. Work Week 1)">
                     <button id="btn-create-set" type="button" class="btn-check">Create</button>
                 </div>
                 <div id="manager-set-msg" class="status-msg hidden"></div>
             </div>
 
             <div class="manager-block">
-                <div class="manager-title">🗄️ Archived Sets (Keep for Weekly Review)</div>
+                <div class="manager-title-row">
+                    <div class="manager-title">🗄️ Archived Sets (Keep for Review)</div>
+                    <button id="btn-delete-all-archived" type="button" class="btn-danger hidden">🗑️ Delete All Archived Sets</button>
+                </div>
                 <div id="archived-sets-list" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
 
             <div class="manager-block">
-                <div class="manager-title">Add Single Word / Phrase</div>
+                <div class="manager-title-row">
+                    <div class="manager-title">Add Single Word / Phrase (No dummy sentences)</div>
+                </div>
                 <form id="form-add-item">
                     <div class="form-grid">
                         <div>
-                            <label class="field-label" for="add-word">English Word *</label>
-                            <input id="add-word" type="text" class="field-input" placeholder="e.g. Decaf" required>
+                            <label class="field-label" for="add-word">English Word / Phrase *</label>
+                            <input id="add-word" type="text" class="field-input" placeholder="e.g. Follow up" required>
                         </div>
                         <div>
                             <label class="field-label" for="add-meaning">Turkish Meaning *</label>
-                            <input id="add-meaning" type="text" class="field-input" placeholder="e.g. Kafeinsiz kahve" required>
+                            <input id="add-meaning" type="text" class="field-input" placeholder="e.g. Takip etmek, geri dönüş yapmak" required>
                         </div>
                         <div>
                             <label class="field-label" for="add-pron">Pronunciation</label>
-                            <input id="add-pron" type="text" class="field-input" placeholder="e.g. di-kef">
+                            <input id="add-pron" type="text" class="field-input" placeholder="e.g. fo-lo ap">
                         </div>
                         <div>
-                            <label class="field-label" for="add-scenario">Scenario</label>
+                            <label class="field-label" for="add-scenario">Category</label>
                             <select id="add-scenario" class="field-select">
-                                <option value="cafe">☕ Cafe</option>
-                                <option value="market">🛒 Market</option>
-                                <option value="elevator">🛗 Elevator Neighbor</option>
-                                <option value="coworkers">💼 Coworkers</option>
+                                <option value="daily">🏠 Daily Life</option>
+                                <option value="work">💼 Work</option>
                             </select>
                         </div>
                         <div>
@@ -1166,34 +1177,36 @@
                         </div>
                         <div>
                             <label class="field-label" for="add-tense-present">Simple Present (Optional)</label>
-                            <input id="add-tense-present" type="text" class="field-input" placeholder="e.g. I order decaf after 3 PM.">
+                            <input id="add-tense-present" type="text" class="field-input" placeholder="e.g. I follow up politely every Friday.">
                         </div>
                         <div>
                             <label class="field-label" for="add-tense-continuous">Present Continuous (Optional)</label>
-                            <input id="add-tense-continuous" type="text" class="field-input" placeholder="e.g. I am ordering decaf now.">
+                            <input id="add-tense-continuous" type="text" class="field-input" placeholder="e.g. I am following up on your message.">
                         </div>
                         <div>
                             <label class="field-label" for="add-tense-past">Past Simple (Optional)</label>
-                            <input id="add-tense-past" type="text" class="field-input" placeholder="e.g. I ordered decaf yesterday.">
+                            <input id="add-tense-past" type="text" class="field-input" placeholder="e.g. I followed up with the team yesterday.">
                         </div>
                         <div>
                             <label class="field-label" for="add-tense-future">Future (Optional)</label>
-                            <input id="add-tense-future" type="text" class="field-input" placeholder="e.g. I will order decaf later.">
+                            <input id="add-tense-future" type="text" class="field-input" placeholder="e.g. I will follow up with you tomorrow.">
                         </div>
                         <div>
                             <label class="field-label" for="add-tense-perfect">Present Perfect (Optional)</label>
-                            <input id="add-tense-perfect" type="text" class="field-input" placeholder="e.g. I have ordered decaf before.">
+                            <input id="add-tense-perfect" type="text" class="field-input" placeholder="e.g. I have just followed up by email.">
                         </div>
                     </div>
                     <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-                        <button type="submit" class="btn-check">+ Add Card (Auto-fills missing tenses)</button>
+                        <button type="submit" class="btn-check">+ Add Card</button>
                     </div>
                 </form>
             </div>
 
             <div class="manager-block">
-                <div class="manager-title">Bulk Import (JSON or Lines: word|meaning|example|scenario) — Max 1000+</div>
-                <textarea id="import-textarea" class="field-textarea" placeholder="JSON array or one entry per line:&#10;clarify|netleştirmek|Can you clarify that point?|coworkers&#10;postpone|ertelemek|We postponed the meeting.|coworkers"></textarea>
+                <div class="manager-title-row">
+                    <div class="manager-title">Bulk Import (JSON recommended — updates matching words)</div>
+                </div>
+                <textarea id="import-textarea" class="field-textarea" placeholder="Paste clean JSON array or lines: word|meaning|example|daily or work"></textarea>
                 <div class="inline-row" style="margin-top:10px;">
                     <button id="btn-import-data" type="button" class="btn-check">📥 Import</button>
                     <button id="btn-export-json" type="button" class="btn-soft">📤 Export JSON</button>
@@ -1206,7 +1219,10 @@
             </div>
 
             <div class="manager-block" style="margin-bottom:0;">
-                <div class="manager-title" id="manager-items-title">Cards in Active Set</div>
+                <div class="manager-title-row">
+                    <div class="manager-title" id="manager-items-title">Cards in Active Set</div>
+                    <button id="btn-clear-cards" type="button" class="btn-danger hidden">🗑️ Clear All Cards</button>
+                </div>
                 <div id="manager-items-list" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;"></div>
             </div>
         </section>
@@ -1217,153 +1233,146 @@
     </footer>
 
     <script>
-        // Core constants
-        const STORAGE_KEY = "english_learning_journey_v3";
+        const STORAGE_KEY = "english_learning_journey_v4";
         const MAX_POOL_SIZE = 1000;
 
         const SCENARIO_META = [
             { key: "all", label: "All" },
-            { key: "cafe", label: "☕ Cafe" },
-            { key: "market", label: "🛒 Market" },
-            { key: "elevator", label: "🛗 Elevator Neighbor" },
-            { key: "coworkers", label: "💼 Coworkers" }
+            { key: "daily", label: "🏠 Daily Life" },
+            { key: "work", label: "💼 Work" }
         ];
 
         const TENSE_META = [
-            { key: "simplePresent", label: "Simple Present", tr: "Simple Present" },
-            { key: "presentContinuous", label: "Present Continuous", tr: "Present Continuous" },
-            { key: "pastSimple", label: "Past Simple", tr: "Past Simple" },
-            { key: "future", label: "Future", tr: "Future" },
-            { key: "presentPerfect", label: "Present Perfect", tr: "Present Perfect" }
+            { key: "simplePresent", label: "Simple Present" },
+            { key: "presentContinuous", label: "Present Continuous" },
+            { key: "pastSimple", label: "Past Simple" },
+            { key: "future", label: "Future" },
+            { key: "presentPerfect", label: "Present Perfect" }
         ];
 
-        // Starter everyday scenario cards (Cafe, Market, Elevator Neighbor, Coworkers)
+        // Clean, polite, warm, and professional starter cards (Daily Life & Work)
         const STARTER_VOCAB = [
             {
-                word: "Order",
-                meaning: "Sipariş vermek",
-                pronunciation: "or-dır",
-                scenario: "cafe",
-                partOfSpeech: "verb",
+                word: "Take care of",
+                meaning: "İlgilenmek, halletmek",
+                pronunciation: "teyk keer ov",
+                scenario: "daily",
+                partOfSpeech: "phrasal verb",
                 tenses: {
-                    simplePresent: { en: "I usually order a filter coffee here.", tr: "Genellikle burada filtre kahve sipariş ederim." },
-                    presentContinuous: { en: "I am ordering a sandwich right now.", tr: "Şu an bir sandviç sipariş ediyorum." },
-                    pastSimple: { en: "I ordered an iced latte yesterday.", tr: "Dün buzlu latte sipariş ettim." },
-                    future: { en: "I will order something light today.", tr: "Bugün hafif bir şeyler sipariş edeceğim." },
-                    presentPerfect: { en: "I have already ordered my drink.", tr: "İçeceğimi çoktan sipariş ettim." }
+                    simplePresent: { en: "I usually take care of errands on Saturday mornings.", tr: "Genellikle cumartesi sabahları günlük işlerimi hallederim." },
+                    presentContinuous: { en: "I am taking care of a few personal matters today.", tr: "Bugün birkaç kişisel işimle ilgileniyorum." },
+                    pastSimple: { en: "I took care of that issue yesterday afternoon.", tr: "O konuyu dün öğleden sonra hallettim." },
+                    future: { en: "I will take care of it first thing tomorrow.", tr: "Yarın ilk iş bununla ilgileneceğim." },
+                    presentPerfect: { en: "I have already taken care of the arrangements.", tr: "Düzenlemeleri çoktan hallettim." }
                 }
             },
             {
-                word: "Takeaway",
-                meaning: "Paket / al-götür",
-                pronunciation: "teyk-ı-vey",
-                scenario: "cafe",
-                partOfSpeech: "noun",
+                word: "Get back to",
+                meaning: "Geri dönüş yapmak",
+                pronunciation: "get bek tu",
+                scenario: "daily",
+                partOfSpeech: "phrasal verb",
                 tenses: {
-                    simplePresent: { en: "I always get my coffee as takeaway.", tr: "Kahvemi her zaman paket olarak alırım." },
-                    presentContinuous: { en: "They are preparing my takeaway order.", tr: "Paket siparişimi hazırlıyorlar." },
-                    pastSimple: { en: "We took a takeaway lunch to the park.", tr: "Parka paket öğle yemeği götürdük." },
-                    future: { en: "I will ask for a takeaway cup.", tr: "Paket bardak isteyeceğim." },
-                    presentPerfect: { en: "Have you ever tried their takeaway menu?", tr: "Hiç paket menülerini denedin mi?" }
-                }
-            },
-            {
-                word: "Receipt",
-                meaning: "Fiş / makbuz",
-                pronunciation: "ri-siit",
-                scenario: "market",
-                partOfSpeech: "noun",
-                tenses: {
-                    simplePresent: { en: "I always keep the receipt after shopping.", tr: "Alışverişten sonra fişi her zaman saklarım." },
-                    presentContinuous: { en: "The cashier is printing the receipt.", tr: "Kasiyer fişi yazdırıyor." },
-                    pastSimple: { en: "I forgot to take my receipt yesterday.", tr: "Dün fişimi almayı unuttum." },
-                    future: { en: "I will check the receipt at home.", tr: "Fişi evde kontrol edeceğim." },
-                    presentPerfect: { en: "Have you received your receipt yet?", tr: "Fişini henüz aldın mı?" }
-                }
-            },
-            {
-                word: "Checkout",
-                meaning: "Kasa / ödeme noktası",
-                pronunciation: "çek-aut",
-                scenario: "market",
-                partOfSpeech: "noun",
-                tenses: {
-                    simplePresent: { en: "The checkout is usually busy at 6 PM.", tr: "Kasa akşam 6'da genellikle yoğun olur." },
-                    presentContinuous: { en: "We are waiting at the checkout line.", tr: "Kasa sırasında bekliyoruz." },
-                    pastSimple: { en: "I met my friend at the checkout.", tr: "Kasada arkadaşımla karşılaştım." },
-                    future: { en: "I will pay by card at the checkout.", tr: "Kasada kartla ödeyeceğim." },
-                    presentPerfect: { en: "They have just opened a new checkout.", tr: "Yeni bir kasa daha yeni açtılar." }
-                }
-            },
-            {
-                word: "Floor",
-                meaning: "Kat",
-                pronunciation: "flor",
-                scenario: "elevator",
-                partOfSpeech: "noun",
-                tenses: {
-                    simplePresent: { en: "I live on the third floor.", tr: "Üçüncü katta yaşıyorum." },
-                    presentContinuous: { en: "The elevator is stopping on our floor.", tr: "Asansör bizim katımızda duruyor." },
-                    pastSimple: { en: "I pressed the wrong floor by mistake.", tr: "Yanlışlıkla yanlış kata bastım." },
-                    future: { en: "I will get off at the next floor.", tr: "Bir sonraki katta ineceğim." },
-                    presentPerfect: { en: "Have they painted the hallway on your floor?", tr: "Sizin kattaki koridoru boyadılar mı?" }
+                    simplePresent: { en: "Thank you for your patience; I always try to get back to everyone promptly.", tr: "Sabrınız için teşekkürler; herkese zamanında geri dönüş yapmaya çalışırım." },
+                    presentContinuous: { en: "I am getting back to you regarding your kind message.", tr: "Nazik mesajınızla ilgili size geri dönüş yapıyorum." },
+                    pastSimple: { en: "Sorry for getting back to you late yesterday.", tr: "Dün geç dönüş yaptığım için kusura bakmayın." },
+                    future: { en: "I will get back to you as soon as I confirm the time.", tr: "Saati netleştirir netleştirmek size geri dönüş yapacağım." },
+                    presentPerfect: { en: "I have just gotten back to her with the update.", tr: "Güncellemeyle birlikte ona az önce geri dönüş yaptım." }
                 }
             },
             {
                 word: "Hold the door",
                 meaning: "Kapıyı tutmak",
                 pronunciation: "hold dı dor",
-                scenario: "elevator",
+                scenario: "daily",
                 partOfSpeech: "phrase",
                 tenses: {
-                    simplePresent: { en: "Neighbors always hold the door politely.", tr: "Komşular kapıyı her zaman nazikçe tutar." },
-                    presentContinuous: { en: "He is holding the door for us.", tr: "Bizim için kapıyı tutuyor." },
-                    pastSimple: { en: "She held the door when I carried bags.", tr: "Poşet taşırken kapıyı tuttu." },
-                    future: { en: "I will hold the door for you.", tr: "Senin için kapıyı tutacağım." },
-                    presentPerfect: { en: "Thank you, you have been kind to hold the door.", tr: "Teşekkürler, kapıyı tutarak nazik davrandın." }
+                    simplePresent: { en: "Our neighbors politely hold the door for each other.", tr: "Komşularımız birbirleri için kapıyı nazikçe tutar." },
+                    presentContinuous: { en: "He is kindly holding the door for us.", tr: "Bizim için kapıyı nazikçe tutuyor." },
+                    pastSimple: { en: "She held the door while I carried the groceries.", tr: "Poşetleri taşırken kapıyı tuttu." },
+                    future: { en: "I will hold the door for you, please go ahead.", tr: "Sizin için kapıyı tutacağım, lütfen buyurun." },
+                    presentPerfect: { en: "Thank you, you have been very kind to hold the door.", tr: "Teşekkür ederim, kapıyı tutarak çok nazik davrandınız." }
+                }
+            },
+            {
+                word: "Appreciate",
+                meaning: "Takdir etmek, minnettar olmak",
+                pronunciation: "e-pri-şi-eyt",
+                scenario: "work",
+                partOfSpeech: "verb",
+                tenses: {
+                    simplePresent: { en: "I really appreciate your clear feedback.", tr: "Net geri bildiriminizi gerçekten takdir ediyorum." },
+                    presentContinuous: { en: "We are appreciating everyone's extra effort this week.", tr: "Bu hafta herkesin ekstra çabasını takdir ediyoruz." },
+                    pastSimple: { en: "I appreciated your help with the report yesterday.", tr: "Dün rapordaki yardımınız için minnettar kaldım." },
+                    future: { en: "I will appreciate a quick update before Friday.", tr: "Cuma gününden önce kısa bir güncelleme paylaşırsanız memnun olurum." },
+                    presentPerfect: { en: "I have always appreciated our respectful teamwork.", tr: "Saygılı ekip çalışmamızı her zaman takdir ettim." }
+                }
+            },
+            {
+                word: "Keep in the loop",
+                meaning: "Gelişmelerden haberdar etmek",
+                pronunciation: "kiip in dı luup",
+                scenario: "work",
+                partOfSpeech: "phrase",
+                tenses: {
+                    simplePresent: { en: "She kindly keeps the whole team in the loop.", tr: "Tüm ekibi nazikçe gelişmelerden haberdar eder." },
+                    pastSimple: { en: "He kept us in the loop throughout the project.", tr: "Proje boyunca bizi gelişmelerden haberdar etti." },
+                    future: { en: "I will keep you in the loop if anything changes.", tr: "Bir değişiklik olursa sizi haberdar edeceğim." },
+                    presentPerfect: { en: "We have kept the client in the loop at every step.", tr: "Müşteriyi her adımda gelişmelerden haberdar ettik." }
+                }
+            },
+            {
+                word: "On track",
+                meaning: "Planlandığı gibi, takvime uygun",
+                pronunciation: "on trek",
+                scenario: "work",
+                partOfSpeech: "phrase",
+                tenses: {
+                    simplePresent: { en: "Our project is currently on track for launch.", tr: "Projemiz şu anda lansman için planlandığı gibi ilerliyor." },
+                    pastSimple: { en: "Everything was on track during last week's review.", tr: "Geçen haftaki değerlendirmede her şey takvime uygundu." },
+                    future: { en: "We will remain on track if we coordinate well.", tr: "İyi koordine olursak planlandığı gibi ilerleyeceğiz." },
+                    presentPerfect: { en: "The team has stayed on track despite the busy week.", tr: "Yoğun haftaya rağmen ekip takvime uygun ilerledi." }
+                }
+            },
+            {
+                word: "Follow up",
+                meaning: "Takip etmek, nazikçe hatırlatmak",
+                pronunciation: "fo-lo ap",
+                scenario: "work",
+                partOfSpeech: "phrasal verb",
+                tenses: {
+                    simplePresent: { en: "I follow up politely with clients every week.", tr: "Her hafta müşterilere nazikçe geri dönüş yapıp takip ederim." },
+                    presentContinuous: { en: "I am following up on my previous email.", tr: "Önceki e-postamın takibini yapıyorum." },
+                    pastSimple: { en: "I followed up with the team yesterday morning.", tr: "Dün sabah ekiple iletişime geçip takip ettim." },
+                    future: { en: "I will follow up with you tomorrow afternoon.", tr: "Yarın öğleden sonra size geri dönüş yapacağım." },
+                    presentPerfect: { en: "I have already followed up regarding the invoice.", tr: "Fatura konusunda çoktan takip mesajı gönderdim." }
                 }
             },
             {
                 word: "Reschedule",
-                meaning: "Yeniden planlamak / ertelemek",
+                meaning: "Yeniden planlamak",
                 pronunciation: "ri-ske-cul",
-                scenario: "coworkers",
+                scenario: "work",
                 partOfSpeech: "verb",
                 tenses: {
-                    simplePresent: { en: "We sometimes reschedule weekly meetings.", tr: "Bazen haftalık toplantıları yeniden planlarız." },
-                    presentContinuous: { en: "I am rescheduling the call for Friday.", tr: "Görüşmeyi cuma gününe erteliyorum." },
-                    pastSimple: { en: "They rescheduled the presentation yesterday.", tr: "Dün sunumu yeniden planladılar." },
-                    future: { en: "We will reschedule to avoid any delays.", tr: "Gecikme olmaması için yeniden planlayacağız." },
-                    presentPerfect: { en: "We have already rescheduled the meeting.", tr: "Toplantıyı çoktan yeniden planladık." }
-                }
-            },
-            {
-                word: "Deadline",
-                meaning: "Son teslim tarihi",
-                pronunciation: "ded-layn",
-                scenario: "coworkers",
-                partOfSpeech: "noun",
-                tenses: {
-                    simplePresent: { en: "Our deadline is usually Friday afternoon.", tr: "Son teslim tarihimiz genellikle cuma öğleden sonradır." },
-                    presentContinuous: { en: "The team is working hard to meet the deadline.", tr: "Ekip teslim tarihine yetişmek için sıkı çalışıyor." },
-                    pastSimple: { en: "We missed the deadline last week.", tr: "Geçen hafta son teslim tarihini kaçırdık." },
-                    future: { en: "I will finish the report before the deadline.", tr: "Raporu son teslim tarihinden önce bitireceğim." },
-                    presentPerfect: { en: "Have they extended the project deadline?", tr: "Projenin son teslim tarihini uzattılar mı?" }
+                    simplePresent: { en: "We sometimes reschedule calls when priorities shift.", tr: "Öncelikler değiştiğinde bazen görüşmeleri yeniden planlarız." },
+                    presentContinuous: { en: "I am rescheduling our meeting to Tuesday morning.", tr: "Toplantımızı salı sabahına yeniden planlıyorum." },
+                    pastSimple: { en: "We politely rescheduled the session yesterday.", tr: "Dün oturumu nazikçe yeniden planladık." },
+                    future: { en: "Could we reschedule for tomorrow if needed?", tr: "Gerekirse yarın için yeniden planlayabilir miyiz?" },
+                    presentPerfect: { en: "They have kindly rescheduled our appointment.", tr: "Randevumuzu nazikçe yeniden planladılar." }
                 }
             }
         ];
 
-        // DOM helper
         const $ = (id) => document.getElementById(id);
 
-        // State helpers
         function createDefaultState() {
             return {
-                activeSetId: "set-daily-scenarios",
+                activeSetId: "set-daily-work",
                 sets: [
                     {
-                        id: "set-daily-scenarios",
-                        name: "Daily Scenarios (Cafe • Market • Neighbor • Work)",
+                        id: "set-daily-work",
+                        name: "Polite Everyday Pack (Daily Life & Work)",
                         isDefault: true,
                         archived: false,
                         cards: JSON.parse(JSON.stringify(STARTER_VOCAB))
@@ -1376,6 +1385,11 @@
             };
         }
 
+        function normalizeCategory(cat) {
+            if (cat === "work" || cat === "coworkers") return "work";
+            return "daily";
+        }
+
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -1384,7 +1398,14 @@
                 if (!parsed || !Array.isArray(parsed.sets) || parsed.sets.length === 0) {
                     return createDefaultState();
                 }
-                const normalizedSets = parsed.sets.map((s) => ({ ...s, archived: !!s.archived }));
+                const normalizedSets = parsed.sets.map((s) => ({
+                    ...s,
+                    archived: !!s.archived,
+                    cards: Array.isArray(s.cards) ? s.cards.map((c) => ({
+                        ...c,
+                        scenario: normalizeCategory(c.scenario)
+                    })) : []
+                }));
                 const firstActive = normalizedSets.find((s) => !s.archived) || normalizedSets[0];
                 return {
                     activeSetId: parsed.activeSetId || firstActive.id,
@@ -1403,7 +1424,6 @@
         let activeScenario = "all";
         let isMuted = false;
 
-        // Quiz state
         let quizKind = "word";
         let quizScope = "today";
         let selectedMode = "mixed";
@@ -1440,8 +1460,9 @@
         }
 
         function getScenarioLabel(key) {
-            const found = SCENARIO_META.find((s) => s.key === key);
-            return found ? found.label : "☕ Cafe";
+            const norm = key === "all" ? "all" : normalizeCategory(key);
+            const found = SCENARIO_META.find((s) => s.key === norm);
+            return found ? found.label : "🏠 Daily Life";
         }
 
         function getActiveSets() {
@@ -1455,11 +1476,10 @@
 
         function getFilteredPoolByScenario(cards, scenarioKey) {
             if (!scenarioKey || scenarioKey === "all") return cards;
-            const filtered = cards.filter((c) => c.scenario === scenarioKey);
+            const filtered = cards.filter((c) => normalizeCategory(c.scenario) === scenarioKey);
             return filtered.length > 0 ? filtered : cards;
         }
 
-        // Utility helpers
         function shuffleCopy(arr) {
             const copy = [...arr];
             for (let i = copy.length - 1; i > 0; i--) {
@@ -1508,14 +1528,14 @@
             if (isErr) el.classList.add("err");
         }
 
+        // Only return real, user-provided tenses — never fabricate dummy sentences
         function ensureTenses(card) {
-            const w = card.word || "word";
             const t = card.tenses || {};
             const result = {};
             if (t.simplePresent && t.simplePresent.en) {
                 result.simplePresent = t.simplePresent;
             } else if (card.example) {
-                result.simplePresent = { en: card.example, tr: card.meaning || w };
+                result.simplePresent = { en: card.example, tr: card.meaning || card.word };
             }
             if (t.presentContinuous && t.presentContinuous.en) result.presentContinuous = t.presentContinuous;
             if (t.pastSimple && t.pastSimple.en) result.pastSimple = t.pastSimple;
@@ -1546,7 +1566,6 @@
             return pool;
         }
 
-        // Navigation
         function switchTab(target) {
             Object.values(screens).forEach((s) => s.classList.add("hidden"));
             Object.values(tabs).forEach((t) => t.classList.remove("active"));
@@ -1595,7 +1614,6 @@
             }
         });
 
-        // Day & Scenario selectors
         function renderDaySelect() {
             const sel = $("mission-day");
             if (!sel) return;
@@ -1649,7 +1667,6 @@
             return resolved.slice(0, limit);
         }
 
-        // Render Daily Sessions
         function renderMissions(forceReroll = false) {
             renderDaySelect();
             renderScenarioBar("mission-scenario-bar", () => renderMissions(false));
@@ -1668,7 +1685,7 @@
                 focus === "quick-5" ? "Quick 5-Word Pack" : "Quick Quiz";
 
             $("mission-progress-text").textContent = `${dayLabel} • ${doneSet.size} / ${cards.length} completed • ${focusLabel}`;
-            $("mission-pool-info").textContent = `Scenario: ${getScenarioLabel(activeScenario)} • Set: ${set.name} (${set.cards.length} / ${MAX_POOL_SIZE})`;
+            $("mission-pool-info").textContent = `Category: ${getScenarioLabel(activeScenario)} • Set: ${set.name} (${set.cards.length} / ${MAX_POOL_SIZE})`;
 
             const list = $("mission-list");
             list.innerHTML = "";
@@ -1686,7 +1703,11 @@
                 const currentTenseKey = (selectedTenseByWord[card.word] && tenses[selectedTenseByWord[card.word]])
                     ? selectedTenseByWord[card.word]
                     : fallbackKey;
-                const currentTenseObj = tenses[currentTenseKey] || { en: card.example || card.word, tr: card.meaning };
+                const currentTenseObj = tenses[currentTenseKey] || null;
+
+                const el = document.createElement("div");
+                el.className = "mission-card" + (isDone ? " done" : "");
+
                 const top = document.createElement("div");
                 top.className = "mission-card-top";
                 top.innerHTML = `
@@ -1727,7 +1748,7 @@
                 quickQuizBtn.className = "btn-pill";
                 quickQuizBtn.textContent = focus === "sentence-fill" ? "Sentence Quiz" : "Start Quiz";
                 quickQuizBtn.addEventListener("click", () => {
-                    if (focus === "sentence-fill") {
+                    if (focus === "sentence-fill" && currentTenseObj) {
                         quizKind = "sentence";
                         startQuizEngine(buildSentencePool([card], currentTenseKey), "choice");
                     } else {
@@ -1740,39 +1761,41 @@
                 actionRow.appendChild(quickQuizBtn);
                 el.appendChild(actionRow);
 
-                const tTabs = document.createElement("div");
-                tTabs.className = "tense-tabs";
-                TENSE_META.filter((tm) => tenses[tm.key]).forEach((tm) => {
-                    const tb = document.createElement("button");
-                    tb.type = "button";
-                    tb.className = "tense-chip" + (tm.key === currentTenseKey ? " active" : "");
-                    tb.textContent = tm.label;
-                    tb.addEventListener("click", () => {
-                        selectedTenseByWord[card.word] = tm.key;
-                        renderMissions(false);
+                if (availableKeys.length > 0) {
+                    const tTabs = document.createElement("div");
+                    tTabs.className = "tense-tabs";
+                    TENSE_META.filter((tm) => tenses[tm.key]).forEach((tm) => {
+                        const tb = document.createElement("button");
+                        tb.type = "button";
+                        tb.className = "tense-chip" + (tm.key === currentTenseKey ? " active" : "");
+                        tb.textContent = tm.label;
+                        tb.addEventListener("click", () => {
+                            selectedTenseByWord[card.word] = tm.key;
+                            renderMissions(false);
+                        });
+                        tTabs.appendChild(tb);
                     });
-                    tTabs.appendChild(tb);
-                });
-                el.appendChild(tTabs);
+                    el.appendChild(tTabs);
 
-                const escapedWord = card.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                const maskedEn = currentTenseObj.en.replace(new RegExp(escapedWord, "ig"), "_____");
+                    const escapedWord = card.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    const maskedEn = currentTenseObj.en.replace(new RegExp(escapedWord, "ig"), "_____");
 
-                const preview = document.createElement("div");
-                preview.className = "tense-preview";
-                preview.innerHTML = `
-                    <div>
-                        <div class="tense-en">${focus === "sentence-fill" ? maskedEn : currentTenseObj.en}</div>
-                        <div class="tense-tr">${currentTenseObj.tr}${focus === "sentence-fill" ? ` • Hint: ${card.word[0]}...` : ""}</div>
-                    </div>
-                `;
-                const speakSentenceBtn = document.createElement("button");
-                speakSentenceBtn.type = "button";
-                speakSentenceBtn.className = "btn-pill";
-                speakSentenceBtn.textContent = "🔊 Listen";
-                speakSentenceBtn.addEventListener("click", () => speakEnglish(currentTenseObj.en, true));
-                preview.appendChild(speakSentenceBtn);
-                el.appendChild(preview);
+                    const preview = document.createElement("div");
+                    preview.className = "tense-preview";
+                    preview.innerHTML = `
+                        <div>
+                            <div class="tense-en">${focus === "sentence-fill" ? maskedEn : currentTenseObj.en}</div>
+                            <div class="tense-tr">${currentTenseObj.tr}${focus === "sentence-fill" ? ` • Hint: ${card.word[0]}...` : ""}</div>
+                        </div>
+                    `;
+                    const speakSentenceBtn = document.createElement("button");
+                    speakSentenceBtn.type = "button";
+                    speakSentenceBtn.className = "btn-pill";
+                    speakSentenceBtn.textContent = "🔊 Listen";
+                    speakSentenceBtn.addEventListener("click", () => speakEnglish(currentTenseObj.en, true));
+                    preview.appendChild(speakSentenceBtn);
+                    el.appendChild(preview);
+                }
 
                 list.appendChild(el);
             });
@@ -1811,7 +1834,6 @@
             startQuizEngine(pool, selectedMode);
         });
 
-        // Quiz Start Config
         document.querySelectorAll(".scope-btn").forEach((btn) => {
             btn.addEventListener("click", () => {
                 quizScope = btn.dataset.scope;
@@ -1851,7 +1873,6 @@
             }
         });
 
-        // Quiz Engine
         function startQuizEngine(pool, mode) {
             if (!pool || pool.length === 0) return;
             qPool = pool;
@@ -2019,7 +2040,6 @@
         $("btn-replay").addEventListener("click", () => startQuizEngine(qPool, selectedMode));
         $("btn-change-mode").addEventListener("click", () => switchTab(quizKind === "sentence" ? "sentenceQuiz" : "wordQuiz"));
 
-        // Tense Browser
         function renderTensesBrowser() {
             renderScenarioBar("tenses-scenario-bar", () => renderTensesBrowser());
             const query = ($("tense-search").value || "").trim().toLowerCase();
@@ -2084,7 +2104,6 @@
 
         $("tense-search").addEventListener("input", () => renderTensesBrowser());
 
-        // Sets & Archive Manager
         function renderManager() {
             const activeList = getActiveSets();
             const archivedList = state.sets.filter((s) => s.archived);
@@ -2098,9 +2117,12 @@
                 if (s.id === state.activeSetId) opt.selected = true;
                 sel.appendChild(opt);
             });
+
             const active = getActiveSet();
             $("btn-delete-set").classList.toggle("hidden", !!active.isDefault || activeList.length <= 1);
             $("manager-items-title").textContent = `Cards in Active Set (${active.cards.length} / ${MAX_POOL_SIZE})`;
+            $("btn-clear-cards").classList.toggle("hidden", active.cards.length === 0);
+            $("btn-delete-all-archived").classList.toggle("hidden", archivedList.length === 0);
 
             const archEl = $("archived-sets-list");
             archEl.innerHTML = "";
@@ -2147,22 +2169,26 @@
 
             const list = $("manager-items-list");
             list.innerHTML = "";
-            active.cards.slice(0, 100).forEach((c, idx) => {
-                const row = document.createElement("div");
-                row.className = "tense-row";
-                row.innerHTML = `<div style="font-size:13px;"><strong>${c.word}</strong> — <span style="color:var(--muted);">${c.meaning}</span></div>`;
-                const del = document.createElement("button");
-                del.type = "button";
-                del.className = "btn-danger";
-                del.textContent = "Delete";
-                del.addEventListener("click", () => {
-                    active.cards.splice(idx, 1);
-                    saveState();
-                    renderManager();
+            if (active.cards.length === 0) {
+                list.innerHTML = `<div style="font-size:12px;color:var(--muted);">No cards in this set yet.</div>`;
+            } else {
+                active.cards.slice(0, 100).forEach((c, idx) => {
+                    const row = document.createElement("div");
+                    row.className = "tense-row";
+                    row.innerHTML = `<div style="font-size:13px;"><strong>${c.word}</strong> — <span style="color:var(--muted);">${c.meaning}</span></div>`;
+                    const del = document.createElement("button");
+                    del.type = "button";
+                    del.className = "btn-danger";
+                    del.textContent = "Delete";
+                    del.addEventListener("click", () => {
+                        active.cards.splice(idx, 1);
+                        saveState();
+                        renderManager();
+                    });
+                    row.appendChild(del);
+                    list.appendChild(row);
                 });
-                row.appendChild(del);
-                list.appendChild(row);
-            });
+            }
         }
 
         $("select-active-set").addEventListener("change", () => {
@@ -2210,6 +2236,21 @@
             showStatus($("manager-set-msg"), "Set deleted.");
         });
 
+        $("btn-delete-all-archived").addEventListener("click", () => {
+            state.sets = state.sets.filter((s) => !s.archived);
+            saveState();
+            renderManager();
+            showStatus($("manager-set-msg"), "All archived sets deleted.");
+        });
+
+        $("btn-clear-cards").addEventListener("click", () => {
+            const active = getActiveSet();
+            active.cards = [];
+            saveState();
+            renderManager();
+            showStatus($("manager-set-msg"), "All cards cleared from active set.");
+        });
+
         $("form-add-item").addEventListener("submit", (e) => {
             e.preventDefault();
             const active = getActiveSet();
@@ -2220,30 +2261,23 @@
             const meaning = $("add-meaning").value.trim();
             if (!word || !meaning) return;
             const pronunciation = $("add-pron").value.trim();
-            const scenario = $("add-scenario").value;
+            const scenario = normalizeCategory($("add-scenario").value);
             const partOfSpeech = $("add-pos").value;
 
-            const customPresent = $("add-tense-present").value.trim();
-            const customCont = $("add-tense-continuous").value.trim();
-            const customPast = $("add-tense-past").value.trim();
-            const customFuture = $("add-tense-future").value.trim();
-            const customPerf = $("add-tense-perfect").value.trim();
+            const tenses = {};
+            const cp = $("add-tense-present").value.trim();
+            const cc = $("add-tense-continuous").value.trim();
+            const cpa = $("add-tense-past").value.trim();
+            const cf = $("add-tense-future").value.trim();
+            const cpf = $("add-tense-perfect").value.trim();
 
-            active.cards.push({
-                word,
-                meaning,
-                pronunciation,
-                scenario,
-                partOfSpeech,
-                tenses: {
-                    simplePresent: { en: customPresent || `I use "${word}" every day.`, tr: meaning },
-                    presentContinuous: { en: customCont || `I am practicing "${word}" now.`, tr: `${meaning} (şu an)` },
-                    pastSimple: { en: customPast || `I used "${word}" yesterday.`, tr: `${meaning} (geçmiş)` },
-                    future: { en: customFuture || `I will use "${word}" tomorrow.`, tr: `${meaning} (gelecek)` },
-                    presentPerfect: { en: customPerf || `I have already practiced "${word}".`, tr: `${meaning} (tamamlanmış)` }
-                }
-            });
+            if (cp) tenses.simplePresent = { en: cp, tr: meaning };
+            if (cc) tenses.presentContinuous = { en: cc, tr: meaning };
+            if (cpa) tenses.pastSimple = { en: cpa, tr: meaning };
+            if (cf) tenses.future = { en: cf, tr: meaning };
+            if (cpf) tenses.presentPerfect = { en: cpf, tr: meaning };
 
+            active.cards.push({ word, meaning, pronunciation, scenario, partOfSpeech, tenses });
             saveState();
             $("form-add-item").reset();
             renderManager();
@@ -2252,11 +2286,6 @@
 
         function ingestTextData(rawText) {
             const active = getActiveSet();
-            const remaining = Math.max(0, MAX_POOL_SIZE - active.cards.length);
-            if (remaining === 0) {
-                return showStatus($("import-status-msg"), `Pool is full (${MAX_POOL_SIZE} words).`, true);
-            }
-
             let incoming = [];
             const trimmed = rawText.trim();
             if (trimmed.startsWith("[")) {
@@ -2275,37 +2304,41 @@
                             word: parts[0],
                             meaning: parts[1],
                             example: parts[2] || "",
-                            scenario: parts[3] || "cafe"
+                            scenario: parts[3] || "daily"
                         });
                     }
                 });
             }
 
-            const existingWords = new Set(active.cards.map((c) => c.word.toLowerCase()));
-            const toAdd = [];
+            let added = 0;
+            let updated = 0;
             incoming.forEach((item) => {
                 if (!item || !item.word || !item.meaning) return;
-                if (existingWords.has(item.word.toLowerCase())) return;
-                if (toAdd.length >= remaining) return;
-                existingWords.add(item.word.toLowerCase());
-                toAdd.push({
+                const cleanCard = {
                     word: item.word,
                     meaning: item.meaning,
                     pronunciation: item.pronunciation || "",
-                    scenario: item.scenario || "cafe",
+                    scenario: normalizeCategory(item.scenario),
                     partOfSpeech: item.partOfSpeech || "word",
                     tenses: item.tenses || ensureTenses(item)
-                });
+                };
+                const existingIdx = active.cards.findIndex((c) => c.word.toLowerCase() === item.word.toLowerCase());
+                if (existingIdx >= 0) {
+                    active.cards[existingIdx] = cleanCard;
+                    updated++;
+                } else if (active.cards.length < MAX_POOL_SIZE) {
+                    active.cards.push(cleanCard);
+                    added++;
+                }
             });
 
-            if (toAdd.length === 0) {
+            if (added === 0 && updated === 0) {
                 return showStatus($("import-status-msg"), "No valid entries found to import.", true);
             }
 
-            active.cards.push(...toAdd);
             saveState();
             renderManager();
-            showStatus($("import-status-msg"), `${toAdd.length} words imported.`);
+            showStatus($("import-status-msg"), `${added} added, ${updated} updated.`);
         }
 
         $("btn-import-data").addEventListener("click", () => {
@@ -2349,7 +2382,6 @@
             }
         });
 
-        // Initial render
         renderMissions();
     </script>
 </body>
