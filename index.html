@@ -1,1393 +1,429 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#4f46e5">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="English Journey">
-    <title>English Learning Tool — Daily Sessions &amp; Quiz</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universal Language Learning Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
-        :root {
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --surface-soft: #f1f5f9;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --primary: #4f46e5;
-            --primary-dark: #4338ca;
-            --primary-soft: #eef2ff;
-            --success-bg: #ecfdf5;
-            --success-border: #86efac;
-            --success-text: #166534;
-            --danger-bg: #fef2f2;
-            --danger-border: #fca5a5;
-            --danger-text: #991b1b;
-            --warn-bg: #fffbeb;
-            --warn-border: #fcd34d;
-            --warn-text: #92400e;
-            --radius-lg: 16px;
-            --radius-xl: 22px;
-            --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        header {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 30;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-badge {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #4f46e5, #6366f1);
-            color: #fff;
-            font-weight: 800;
-            font-size: 14px;
-            display: grid;
-            place-items: center;
-            box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.6);
-        }
-
-        .brand h1 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-        }
-
-        .brand p {
-            margin: 1px 0 0;
-            font-size: 11px;
-            color: var(--muted);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-pill {
-            appearance: none;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            padding: 7px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
-        }
-
-        .btn-pill:hover { background: var(--surface-soft); }
-        .btn-pill:active { transform: scale(0.97); }
-        .btn-pill.audio-on { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-        .btn-pill.audio-off { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-
-        .nav-tabs {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .nav-tabs-inner {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 8px 16px;
-            display: flex;
-            gap: 8px;
-        }
-
-        .tab-btn {
-            appearance: none;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--muted);
-            padding: 9px 14px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .tab-btn:hover { background: var(--surface-soft); color: var(--text); }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
         .tab-btn.active {
-            background: var(--primary-soft);
-            color: var(--primary-dark);
-            border-color: #c7d2fe;
-        }
-
-        main {
-            flex: 1;
-            width: 100%;
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 20px 16px 36px;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 22px;
-            box-shadow: var(--shadow);
-        }
-
-        .hidden { display: none !important; }
-
-        .fade-in { animation: fadeIn 0.22s ease; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes pulseOk {
-            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
-            100% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
-        }
-
-        @keyframes shakeErr {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-
-        .pulse-success { animation: pulseOk 0.45s ease; }
-        .shake { animation: shakeErr 0.3s ease; }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--primary-soft);
-            color: var(--primary-dark);
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-        }
-
-        .theme-tag {
-            display: inline-flex;
-            align-items: center;
-            background: var(--surface-soft);
-            color: #334155;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .missions-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 14px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-
-        .missions-head h2 {
-            margin: 8px 0 4px;
-            font-size: 22px;
-            letter-spacing: -0.02em;
-        }
-
-        .missions-head p {
-            margin: 0;
-            color: var(--muted);
-            font-size: 13px;
-            max-width: 560px;
-        }
-
-        .mission-cta-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .controls-bar {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-            align-items: end;
-            background: var(--surface-soft);
-            padding: 14px;
-            border-radius: var(--radius-lg);
-            margin-bottom: 14px;
-        }
-
-        .field-label {
-            display: block;
-            font-size: 11px;
-            font-weight: 800;
-            color: #475569;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            margin-bottom: 5px;
-        }
-
-        .field-input, .field-select, .field-textarea {
-            width: 100%;
-            border: 1px solid #cbd5e1;
-            background: #fff;
-            color: var(--text);
-            border-radius: 12px;
-            padding: 9px 12px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-
-        .field-textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .field-input:focus, .field-select:focus, .field-textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
-        }
-
-        .scenario-bar {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-        }
-
-        .scenario-pill {
-            appearance: none;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: #334155;
-            padding: 7px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .scenario-pill.active {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: #fff;
-        }
-
-        .mission-summary {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            padding: 8px 4px 12px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 14px;
-        }
-
-        .mission-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 14px;
-        }
-
-        .mission-card {
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 15px;
-            background: #fff;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .mission-card.done {
-            background: #f0fdf4;
-            border-color: #86efac;
-        }
-
-        .mission-card-top {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .mission-word {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .mission-meaning {
-            font-size: 13px;
-            color: var(--muted);
-            margin-top: 2px;
-        }
-
-        .tense-tabs {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .tense-chip {
-            appearance: none;
-            border: 1px solid var(--border);
-            background: var(--surface-soft);
-            color: #475569;
-            padding: 4px 8px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .tense-chip.active {
-            background: var(--primary-soft);
-            border-color: #a5b4fc;
-            color: var(--primary-dark);
-        }
-
-        .tense-preview {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .tense-en {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .tense-tr {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 3px;
-        }
-
-        .tense-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 9px 12px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: #fff;
-        }
-
-        .btn-primary, .btn-check, .btn-next, .btn-soft, .btn-danger {
-            appearance: none;
-            border-radius: 12px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: transform 0.1s ease, background 0.15s ease;
-        }
-
-        .btn-primary {
-            width: 100%;
-            background: var(--primary);
-            color: #fff;
-            padding: 14px 18px;
-            border-radius: var(--radius-lg);
-            font-size: 15px;
-        }
-
-        .btn-primary:hover { background: var(--primary-dark); }
-
-        .btn-check, .btn-next {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .btn-check:hover, .btn-next:hover { background: var(--primary-dark); }
-
-        .btn-soft {
-            background: #fff;
-            border-color: #cbd5e1;
-            color: var(--text);
-        }
-
-        .btn-soft:hover { background: var(--surface-soft); }
-
-        .btn-danger {
-            background: var(--danger-bg);
-            border-color: var(--danger-border);
-            color: var(--danger-text);
-            padding: 7px 12px;
-            font-size: 12px;
-        }
-
-        .hero {
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        .hero h2 {
-            margin: 10px 0 6px;
-            font-size: 24px;
-            letter-spacing: -0.02em;
-        }
-
-        .hero p {
-            margin: 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .section-label {
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
-        .mode-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .mode-btn {
-            appearance: none;
-            border: 2px solid var(--border);
-            background: #fff;
-            border-radius: var(--radius-lg);
-            padding: 14px 10px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.15s ease;
-        }
-
-        .mode-btn.active {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-        }
-
-        .mode-title {
-            font-size: 13px;
-            font-weight: 800;
-            margin-top: 6px;
-            color: var(--text);
-        }
-
-        .mode-sub {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 2px;
-        }
-
-        .toggle-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--surface-soft);
-            padding: 12px 14px;
-            border-radius: 14px;
-            margin-bottom: 16px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 44px;
-            height: 24px;
-        }
-
-        .switch input { opacity: 0; width: 0; height: 0; }
-
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background: #cbd5e1;
-            border-radius: 999px;
-            transition: 0.2s;
-        }
-
-        .slider::before {
-            content: "";
-            position: absolute;
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background: #fff;
-            border-radius: 50%;
-            transition: 0.2s;
-        }
-
-        .switch input:checked + .slider { background: var(--primary); }
-        .switch input:checked + .slider::before { transform: translateX(20px); }
-
-        .progress-wrap { margin-bottom: 14px; }
-
-        .progress-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .scores { display: flex; gap: 12px; }
-        .score-ok { color: #16a34a; }
-        .score-bad { color: #dc2626; }
-
-        .progress-track {
-            height: 8px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 8%;
-            background: linear-gradient(90deg, #4f46e5, #6366f1);
-            border-radius: 999px;
-            transition: width 0.25s ease;
-        }
-
-        .q-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-
-        .q-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-        .q-meaning {
-            margin: 0 0 18px;
-            font-size: 24px;
-            line-height: 1.3;
-            letter-spacing: -0.02em;
-        }
-
-        .choice-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
-        }
-
-        .choice-btn {
-            appearance: none;
-            width: 100%;
-            border: 2px solid var(--border);
-            background: #fff;
-            border-radius: 14px;
-            padding: 14px 16px;
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            text-align: left;
-            transition: all 0.15s ease;
-        }
-
-        .choice-btn:hover:not(:disabled) {
-            border-color: #a5b4fc;
-            background: var(--primary-soft);
-        }
-
-        .choice-btn.ok {
-            background: var(--success-bg);
-            border-color: var(--success-border);
-            color: var(--success-text);
-        }
-
-        .choice-btn.bad {
-            background: var(--danger-bg);
-            border-color: var(--danger-border);
-            color: var(--danger-text);
-        }
-
-        .written-input {
-            width: 100%;
-            border: 2px solid #cbd5e1;
-            border-radius: 14px;
-            padding: 14px 16px;
-            font-size: 16px;
-            font-family: inherit;
-            margin-bottom: 10px;
-        }
-
-        .written-input.ok { border-color: #22c55e; background: var(--success-bg); }
-        .written-input.bad { border-color: #ef4444; background: var(--danger-bg); }
-
-        .written-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-        }
-
-        .hint-box {
-            margin-top: 10px;
-            background: var(--warn-bg);
-            border: 1px solid var(--warn-border);
-            color: var(--warn-text);
-            padding: 9px 12px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .feedback {
-            margin-top: 16px;
-            padding: 16px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            background: var(--surface-soft);
-        }
-
-        .feedback.ok { background: var(--success-bg); border-color: var(--success-border); }
-        .feedback.bad { background: var(--danger-bg); border-color: var(--danger-border); }
-
-        .feedback-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .feedback-status {
-            font-size: 12px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .feedback-word {
-            font-size: 18px;
-            font-weight: 800;
-            margin-right: 6px;
-        }
-
-        .feedback-pron {
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        .feedback-example {
-            margin: 0 0 12px;
-            font-size: 14px;
-            color: #1e293b;
-        }
-
-        .btn-next { width: 100%; }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 18px;
-        }
-
-        .stat-box {
-            border: 1px solid var(--border);
-            background: var(--surface-soft);
-            border-radius: 16px;
-            padding: 16px 10px;
-            text-align: center;
-        }
-
-        .stat-val { font-size: 28px; font-weight: 900; }
-        .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
-
-        .mistakes-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 18px;
-        }
-
-        .mistake-card {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 12px;
-            background: #fff;
-        }
-
-        .mistake-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .end-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .end-actions .btn-primary { flex: 1; }
-
-        .manager-block {
-            border: 1px solid var(--border);
-            background: #f8fafc;
-            border-radius: var(--radius-lg);
-            padding: 14px;
-            margin-bottom: 14px;
-        }
-
-        .manager-title-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .manager-title {
-            font-size: 13px;
-            font-weight: 800;
-            color: #1e293b;
-        }
-
-        .inline-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .inline-row .field-select,
-        .inline-row .field-input {
-            flex: 1;
-            min-width: 180px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 10px;
-        }
-
-        .status-msg {
-            margin-top: 8px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #ecfdf5;
-            border: 1px solid #86efac;
-            color: #166534;
-        }
-
-        .status-msg.err {
-            background: #fef2f2;
-            border-color: #fca5a5;
-            color: #991b1b;
-        }
-
-        footer {
-            text-align: center;
-            font-size: 11px;
-            color: var(--muted);
-            padding: 16px;
-        }
-
-        @media (max-width: 640px) {
-            .mode-grid { grid-template-columns: 1fr; }
-            .stats-grid { grid-template-columns: 1fr; }
-            .card { padding: 16px; }
+            background-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .pill-btn.active {
+            background-color: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
         }
     </style>
 </head>
-<body>
-    <header>
-        <div class="brand">
-            <div class="brand-badge">EN</div>
-            <div>
-                <h1>English Learning Tool</h1>
-                <p id="header-subtitle">Day-by-Day Sessions • Daily Life &amp; Work • Polite &amp; Natural</p>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Main Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm" id="app-badge">
+                    EN
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Universal Language Tool</h1>
+                    <p class="text-xs text-slate-500" id="header-subtitle">TR → EN • Daily Life & Work • Unlimited Words</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-audio-toggle" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                    🔊 Audio On
+                </button>
             </div>
         </div>
-        <div class="header-actions">
-            <button id="btn-audio-toggle" type="button" class="btn-pill audio-on" title="Toggle audio pronunciation">
-                <span id="audio-icon">🔊</span>
-                <span id="audio-label">Audio On</span>
+
+        <!-- Navigation Tabs -->
+        <div class="max-w-5xl mx-auto px-4 pb-3 flex flex-wrap gap-2">
+            <button type="button" data-tab="missions" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                🎯 Daily Sessions
             </button>
-            <button id="btn-home" type="button" class="btn-pill hidden">← Back to Sessions</button>
+            <button type="button" data-tab="tenses" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                📖 Tense Browser
+            </button>
+            <button type="button" data-tab="sets" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                🗂️ Sets & Archive
+            </button>
         </div>
     </header>
 
-    <nav class="nav-tabs" aria-label="Main menu">
-        <div class="nav-tabs-inner">
-            <button id="tab-missions" type="button" class="tab-btn active">🎯 Daily Sessions</button>
-            <button id="tab-word-quiz" type="button" class="tab-btn">🧠 Word Quiz</button>
-            <button id="tab-sentence-quiz" type="button" class="tab-btn">💬 Sentence Quiz</button>
-            <button id="tab-tenses" type="button" class="tab-btn">🕒 Tense Browser</button>
-            <button id="tab-manager" type="button" class="tab-btn">📦 Sets &amp; Archive</button>
-        </div>
-    </nav>
+    <!-- Main Container -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+        <!-- Status Toast -->
+        <div id="status-banner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border"></div>
 
-    <main>
-        <!-- 1. DAILY SESSIONS -->
-        <section id="screen-missions" class="card fade-in">
-            <div class="missions-head">
-                <div>
-                    <span class="chip">📅 Flexible Day Pack</span>
-                    <h2>Daily Sessions</h2>
-                    <p>Polite, warm, and natural English for Daily Life and Work—repeat any Day session as often as you need.</p>
-                </div>
-                <div class="mission-cta-row">
-                    <button id="btn-mission-word-quiz" type="button" class="btn-check">🧠 Session Word Quiz</button>
-                    <button id="btn-mission-sentence-quiz" type="button" class="btn-soft">💬 Tense Sentence Quiz</button>
-                </div>
-            </div>
-
-            <div class="controls-bar">
-                <div>
-                    <label class="field-label" for="mission-day">Study Session (Day)</label>
-                    <div style="display:flex;gap:6px;">
-                        <select id="mission-day" class="field-select"></select>
-                        <button id="btn-add-day" type="button" class="btn-soft" title="Add next day session">+ Day</button>
+        <!-- TAB 1: DAILY SESSIONS -->
+        <section id="screen-missions" class="space-y-5">
+            <!-- Session Controls -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="mission-set-select">
+                            Study Session (Active Set)
+                        </label>
+                        <select id="mission-set-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="mission-focus">
+                            Focus Mode
+                        </label>
+                        <select id="mission-focus" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="quick-quiz">Quick Quiz (All / 10)</option>
+                            <option value="tense-use">Use in Tenses</option>
+                            <option value="sentence-fill">Sentence Fill-in</option>
+                            <option value="quick-5">Quick 5-Word Pack</option>
+                        </select>
+                    </div>
+                    <button id="btn-reroll-pack" type="button" class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm px-4 py-2.5 transition">
+                        🎲 Shuffle New Pack
+                    </button>
                 </div>
+
+                <!-- Category Filter Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div id="mission-scenario-bar" class="flex flex-wrap gap-2"></div>
+                    <div class="text-xs text-slate-500 font-medium" id="mission-pool-info"></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
                 <div>
-                    <label class="field-label" for="mission-focus">Focus Mode</label>
-                    <select id="mission-focus" class="field-select">
-                        <option value="quick-quiz">Quick Quiz (10 Words)</option>
-                        <option value="tense-use">Use in Tenses</option>
-                        <option value="sentence-fill">Sentence Fill-in</option>
-                        <option value="quick-5">Quick 5-Word Pack</option>
-                    </select>
+                    <h2 class="text-sm font-bold text-indigo-950" id="mission-progress-text">Active Set</h2>
+                    <p class="text-xs text-indigo-700 mt-0.5">Practice today's words with polite, warm, natural sentences.</p>
                 </div>
-                <button id="btn-reroll-pack" type="button" class="btn-soft">🎲 Shuffle New Pack</button>
+                <div class="flex flex-wrap gap-2">
+                    <button id="btn-mission-word-quiz" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                        🧠 Word Quiz
+                    </button>
+                    <button id="btn-mission-sentence-quiz" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-semibold transition">
+                        💬 Sentence Quiz
+                    </button>
+                </div>
             </div>
 
-            <div id="mission-scenario-bar" class="scenario-bar" role="group" aria-label="Category filter"></div>
-
-            <div class="mission-summary">
-                <div id="mission-progress-text" style="font-size:13px;font-weight:700;color:#334155;">0 / 10 completed</div>
-                <div id="mission-pool-info" style="font-size:12px;color:var(--muted);">Pool: 0 words</div>
-            </div>
-
-            <div id="mission-list" class="mission-grid"></div>
+            <!-- Mission Cards Grid -->
+            <div id="missions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- 2. QUIZ START SCREEN -->
-        <section id="screen-start" class="card hidden fade-in">
-            <div class="hero">
-                <div id="start-chip" class="chip">🧠 Word Quiz</div>
-                <h2 id="start-title">Ready to Practice?</h2>
-                <p id="start-desc">Practice with your current Day session or the entire active set.</p>
-            </div>
-
-            <div class="section-label" style="text-align:center;">Category Filter</div>
-            <div id="quiz-scenario-bar" class="scenario-bar" style="justify-content:center;margin-bottom:14px;"></div>
-
-            <div class="section-label" style="text-align:center;">Question Source</div>
-            <div class="mode-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px;">
-                <button type="button" class="scope-btn mode-btn active" data-scope="today">
-                    <div>🎯</div>
-                    <div class="mode-title">Current Day Pack</div>
-                    <div class="mode-sub">Selected session words</div>
+        <!-- TAB 2: QUIZ ENGINE -->
+        <section id="screen-quiz" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button id="btn-quiz-back" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
+                    ← Back to Sessions
                 </button>
-                <button type="button" class="scope-btn mode-btn" data-scope="pool">
-                    <div>📚</div>
-                    <div class="mode-title">Full Active Set</div>
-                    <div class="mode-sub">All words in this set</div>
-                </button>
-            </div>
-
-            <div id="sentence-tense-filter-wrap" class="hidden" style="margin-bottom:16px;">
-                <label class="field-label" for="select-quiz-tense">Tense Filter (Sentence Quiz)</label>
-                <select id="select-quiz-tense" class="field-select">
-                    <option value="all">All 5 Tenses (Mixed)</option>
-                    <option value="simplePresent">Simple Present</option>
-                    <option value="presentContinuous">Present Continuous</option>
-                    <option value="pastSimple">Past Simple</option>
-                    <option value="future">Future</option>
-                    <option value="presentPerfect">Present Perfect</option>
-                </select>
-            </div>
-
-            <div class="section-label" style="text-align:center;">Quiz Mode</div>
-            <div class="mode-grid">
-                <button type="button" class="mode-opt mode-btn active" data-mode="mixed">
-                    <div>🔀</div>
-                    <div class="mode-title">Mixed Mode</div>
-                    <div class="mode-sub">Choice + Written</div>
-                </button>
-                <button type="button" class="mode-opt mode-btn" data-mode="choice">
-                    <div>🔘</div>
-                    <div class="mode-title">Multiple Choice</div>
-                    <div class="mode-sub">Pick the right option</div>
-                </button>
-                <button type="button" class="mode-opt mode-btn" data-mode="written">
-                    <div>✍️</div>
-                    <div class="mode-title">Written Mode</div>
-                    <div class="mode-sub">Type the answer</div>
-                </button>
-            </div>
-
-            <div class="toggle-row">
-                <span>🎲 Shuffle questions</span>
-                <label class="switch">
-                    <input id="toggle-shuffle" type="checkbox" checked>
-                    <span class="slider"></span>
-                </label>
-            </div>
-
-            <button id="btn-start" type="button" class="btn-primary">Start Quiz →</button>
-        </section>
-
-        <!-- 3. QUIZ SCREEN -->
-        <section id="screen-quiz" class="hidden fade-in">
-            <div class="progress-wrap">
-                <div class="progress-meta">
-                    <span id="progress-label">Question 1 / 10</span>
-                    <div class="scores">
-                        <span class="score-ok">● <span id="score-correct">0</span> Correct</span>
-                        <span class="score-bad">● <span id="score-wrong">0</span> Wrong</span>
-                    </div>
-                </div>
-                <div class="progress-track">
-                    <div id="progress-bar" class="progress-fill"></div>
+                <div class="flex items-center gap-3 text-sm font-semibold">
+                    <span id="quiz-progress" class="text-slate-600">Question 1 / 1</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200" id="quiz-score-correct">0 Correct</span>
+                    <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200" id="quiz-score-wrong">0 Wrong</span>
                 </div>
             </div>
 
-            <div id="quiz-card" class="card">
-                <div class="q-top">
-                    <div class="q-tags">
-                        <span id="q-mode-tag" class="chip">🔘 Choice</span>
-                        <span id="q-theme-tag" class="theme-tag">Topic</span>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div id="quiz-progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="quiz-type-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 uppercase">CHOICE</span>
+                        <span id="quiz-tense-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Simple Present</span>
                     </div>
-                    <button id="btn-shuffle-now" type="button" class="btn-pill">🎲 Shuffle</button>
+                    <button id="btn-quiz-speak" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        🔊 Listen
+                    </button>
                 </div>
 
-                <div class="section-label">Turkish Meaning</div>
-                <h2 id="q-meaning" class="q-meaning">Meaning</h2>
+                <div class="space-y-2">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" id="quiz-prompt-label">MEANING</p>
+                    <h2 id="quiz-question-text" dir="auto" class="text-xl sm:text-2xl font-bold text-slate-900"></h2>
+                    <p id="quiz-hint-text" class="text-sm text-slate-500"></p>
+                </div>
 
-                <div id="area-choice" class="choice-grid hidden"></div>
+                <div id="quiz-choices" class="grid grid-cols-1 gap-3"></div>
 
-                <form id="written-form" class="hidden">
-                    <input id="written-input" type="text" class="written-input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the English answer...">
-                    <div class="written-actions">
-                        <button id="btn-hint" type="button" class="btn-soft">💡 Show Hint</button>
-                        <button id="btn-check" type="submit" class="btn-check">Check</button>
-                    </div>
-                    <div id="hint-box" class="hint-box hidden"></div>
-                </form>
+                <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm font-medium border"></div>
 
-                <div id="feedback-panel" class="feedback hidden fade-in">
-                    <div class="feedback-head">
-                        <div>
-                            <div id="fb-status" class="feedback-status">Correct!</div>
-                            <div>
-                                <span id="fb-word" class="feedback-word">Word</span>
-                                <span id="fb-pron" class="feedback-pron">(pron)</span>
-                            </div>
-                        </div>
-                        <button id="btn-speak" type="button" class="btn-pill">🔊 Listen</button>
-                    </div>
-                    <p id="fb-example" class="feedback-example"></p>
-                    <button id="btn-next" type="button" class="btn-next">Next Question →</button>
+                <div class="flex justify-end">
+                    <button id="btn-quiz-next" type="button" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                        Next Question →
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- 4. END SCREEN -->
-        <section id="screen-end" class="card hidden fade-in">
-            <div class="hero">
-                <div id="end-emoji" style="font-size:46px;">🎉</div>
-                <h2>Quiz Complete!</h2>
-                <p id="end-subtitle">Great review session.</p>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <div id="end-accuracy" class="stat-val" style="color:var(--primary);">100%</div>
-                    <div class="stat-lbl">Accuracy</div>
+        <!-- TAB 3: TENSE BROWSER -->
+        <section id="screen-tenses" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Tense Browser</h2>
+                    <p class="text-xs text-slate-500">Review every word in your active set across active tenses.</p>
                 </div>
-                <div class="stat-box" style="background:var(--success-bg);border-color:var(--success-border);">
-                    <div id="end-correct" class="stat-val" style="color:var(--success-text);">0</div>
-                    <div class="stat-lbl">Correct</div>
-                </div>
-                <div class="stat-box" style="background:var(--danger-bg);border-color:var(--danger-border);">
-                    <div id="end-wrong" class="stat-val" style="color:var(--danger-text);">0</div>
-                    <div class="stat-lbl">Wrong</div>
-                </div>
+                <div id="tenses-scenario-bar" class="flex flex-wrap gap-2"></div>
             </div>
-
-            <div id="mistakes-section" class="hidden">
-                <div class="section-label">📌 Cards to Review</div>
-                <div id="mistakes-list" class="mistakes-list"></div>
-            </div>
-
-            <div class="end-actions">
-                <button id="btn-replay" type="button" class="btn-primary">🔄 Play Again</button>
-                <button id="btn-change-mode" type="button" class="btn-soft" style="padding:14px 18px;border-radius:var(--radius-lg);">Change Settings</button>
-            </div>
+            <div id="tenses-list" class="space-y-4"></div>
         </section>
 
-        <!-- 5. TENSES BROWSER -->
-        <section id="screen-tenses" class="card hidden fade-in">
-            <div class="missions-head">
-                <div>
-                    <span class="chip">🕒 5 Core Tenses</span>
-                    <h2>Tense Browser</h2>
-                    <p>Review polite, natural sentences across Simple Present, Continuous, Past Simple, Future, and Present Perfect.</p>
-                </div>
-                <input id="tense-search" type="search" class="field-input" style="max-width:240px;" placeholder="Search word or meaning...">
-            </div>
-            <div id="tenses-scenario-bar" class="scenario-bar" role="group" aria-label="Tense category filter"></div>
-            <div id="tenses-list" class="mission-grid"></div>
-        </section>
-
-        <!-- 6. SETS & ARCHIVE MANAGER -->
-        <section id="screen-manager" class="card hidden fade-in">
-            <div class="missions-head">
-                <div>
-                    <span class="chip">📦 localStorage • 1000+ Pool</span>
-                    <h2>Sets &amp; Archive</h2>
-                    <p>Create sets, archive old datasets, bulk delete archived sets, and import clean JSON packs.</p>
-                </div>
-                <button id="btn-reset-defaults" type="button" class="btn-danger">Reset Defaults</button>
-            </div>
-
-            <div class="manager-block">
-                <div class="manager-title-row">
-                    <div class="manager-title">Active Set &amp; Create New</div>
-                </div>
-                <div class="inline-row" style="margin-bottom:10px;">
-                    <select id="select-active-set" class="field-select"></select>
-                    <button id="btn-archive-set" type="button" class="btn-soft">🗄️ Archive Set</button>
-                    <button id="btn-delete-set" type="button" class="btn-danger hidden">Delete</button>
-                </div>
-                <div class="inline-row">
-                    <input id="input-new-set-name" type="text" class="field-input" placeholder="New set name (e.g. Work Week 1)">
-                    <button id="btn-create-set" type="button" class="btn-check">Create</button>
-                </div>
-                <div id="manager-set-msg" class="status-msg hidden"></div>
-            </div>
-
-            <div class="manager-block">
-                <div class="manager-title-row">
-                    <div class="manager-title">🗄️ Archived Sets (Keep for Review)</div>
-                    <button id="btn-delete-all-archived" type="button" class="btn-danger hidden">🗑️ Delete All Archived Sets</button>
-                </div>
-                <div id="archived-sets-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-            </div>
-
-            <div class="manager-block">
-                <div class="manager-title-row">
-                    <div class="manager-title">Add Single Word / Phrase (No dummy sentences)</div>
-                </div>
-                <form id="form-add-item">
-                    <div class="form-grid">
-                        <div>
-                            <label class="field-label" for="add-word">English Word / Phrase *</label>
-                            <input id="add-word" type="text" class="field-input" placeholder="e.g. Follow up" required>
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-meaning">Turkish Meaning *</label>
-                            <input id="add-meaning" type="text" class="field-input" placeholder="e.g. Takip etmek, geri dönüş yapmak" required>
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-pron">Pronunciation</label>
-                            <input id="add-pron" type="text" class="field-input" placeholder="e.g. fo-lo ap">
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-scenario">Category</label>
-                            <select id="add-scenario" class="field-select">
-                                <option value="daily">🏠 Daily Life</option>
-                                <option value="work">💼 Work</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-pos">Part of Speech</label>
-                            <select id="add-pos" class="field-select">
-                                <option value="verb">Verb</option>
-                                <option value="noun">Noun</option>
-                                <option value="adjective">Adjective</option>
-                                <option value="phrase">Phrase</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-tense-present">Simple Present (Optional)</label>
-                            <input id="add-tense-present" type="text" class="field-input" placeholder="e.g. I follow up politely every Friday.">
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-tense-continuous">Present Continuous (Optional)</label>
-                            <input id="add-tense-continuous" type="text" class="field-input" placeholder="e.g. I am following up on your message.">
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-tense-past">Past Simple (Optional)</label>
-                            <input id="add-tense-past" type="text" class="field-input" placeholder="e.g. I followed up with the team yesterday.">
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-tense-future">Future (Optional)</label>
-                            <input id="add-tense-future" type="text" class="field-input" placeholder="e.g. I will follow up with you tomorrow.">
-                        </div>
-                        <div>
-                            <label class="field-label" for="add-tense-perfect">Present Perfect (Optional)</label>
-                            <input id="add-tense-perfect" type="text" class="field-input" placeholder="e.g. I have just followed up by email.">
-                        </div>
+        <!-- TAB 4: SETS & ARCHIVE -->
+        <section id="screen-sets" class="hidden space-y-6">
+            <!-- Language & Tense Settings -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <h2 class="text-base font-bold text-slate-900">Language & Tense Settings</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="select-source-lang">
+                            Source Language (Your Language)
+                        </label>
+                        <select id="select-source-lang" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
                     </div>
-                    <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-                        <button type="submit" class="btn-check">+ Add Card</button>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="select-target-lang">
+                            Target Language (Learning)
+                        </label>
+                        <select id="select-target-lang" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
                     </div>
-                </form>
-            </div>
-
-            <div class="manager-block">
-                <div class="manager-title-row">
-                    <div class="manager-title">Bulk Import (JSON recommended — updates matching words)</div>
-                </div>
-                <textarea id="import-textarea" class="field-textarea" placeholder="Paste clean JSON array or lines: word|meaning|example|daily or work"></textarea>
-                <div class="inline-row" style="margin-top:10px;">
-                    <button id="btn-import-data" type="button" class="btn-check">📥 Import</button>
-                    <button id="btn-export-json" type="button" class="btn-soft">📤 Export JSON</button>
-                    <label class="btn-soft" style="display:inline-flex;align-items:center;cursor:pointer;">
-                        📁 Upload File
-                        <input id="file-import-input" type="file" accept=".json,.csv,.txt" style="display:none;">
+                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer select-none">
+                        <input id="toggle-present-perfect" type="checkbox" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
+                        <span class="text-sm font-medium text-slate-700">Include Present Perfect</span>
                     </label>
                 </div>
-                <div id="import-status-msg" class="status-msg hidden"></div>
             </div>
 
-            <div class="manager-block" style="margin-bottom:0;">
-                <div class="manager-title-row">
-                    <div class="manager-title" id="manager-items-title">Cards in Active Set</div>
-                    <button id="btn-clear-cards" type="button" class="btn-danger hidden">🗑️ Clear All Cards</button>
+            <!-- Active Set & Create New -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <h2 class="text-base font-bold text-slate-900">Active Set & Create New</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-3">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide" for="manager-set-select">Current Active Set</label>
+                        <select id="manager-set-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="btn-archive-set" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                                📦 Archive Set
+                            </button>
+                            <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                                ⬇️ Export JSON
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="form-create-set" class="space-y-3">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide" for="new-set-name">Create New Set</label>
+                        <div class="flex gap-2">
+                            <input id="new-set-name" type="text" placeholder="e.g., B1 Week 1" class="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                                + Create
+                            </button>
+                        </div>
+                    </form>
                 </div>
-                <div id="manager-items-list" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Bulk JSON Import -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Bulk Import (JSON)</h2>
+                        <p class="text-xs text-slate-500">Paste clean JSON arrays to add or update words without generating dummy sentences.</p>
+                    </div>
+                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        📂 Upload .json File
+                        <input id="input-upload-json" type="file" accept=".json,application/json" class="hidden" />
+                    </label>
+                </div>
+                <textarea id="bulk-import-text" rows="5" placeholder='[{"word":"Appreciate","meaning":"Takdir etmek","scenario":"work","tenses":{"simplePresent":{"en":"I appreciate your help.","tr":"Yardımınızı takdir ediyorum."}}}]' class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                <div class="flex justify-end">
+                    <button id="btn-bulk-import" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                        Import to Active Set
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Single Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <h2 class="text-base font-bold text-slate-900">Add Single Word</h2>
+                <form id="form-add-item" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input id="add-word" type="text" placeholder="Word / Phrase" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                    <input id="add-meaning" type="text" placeholder="Meaning" required dir="auto" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                    <select id="add-scenario" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm">
+                        <option value="daily">Daily Life</option>
+                        <option value="work">Work</option>
+                    </select>
+                    <input id="add-example-en" type="text" placeholder="Simple Present sentence (optional)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                    <input id="add-example-tr" type="text" placeholder="Translation (optional)" dir="auto" class="rounded-xl border border-slate-300 px-3 py-2 text-sm sm:col-span-2 lg:col-span-3" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                        + Add Word
+                    </button>
+                </form>
+            </div>
+
+            <!-- Active Set Cards List -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 id="manager-items-title" class="text-base font-bold text-slate-900">Cards in Active Set</h2>
+                    <button id="btn-clear-cards" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                        🗑️ Clear All Cards
+                    </button>
+                </div>
+                <div id="manager-items-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <!-- Archived Sets -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base font-bold text-slate-900">Archived Sets</h2>
+                    <button id="btn-delete-all-archived" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                        🗑️ Delete All Archived Sets
+                    </button>
+                </div>
+                <div id="archived-sets-list" class="space-y-2"></div>
             </div>
         </section>
     </main>
 
-    <footer>
-        Press Enter to submit and advance • All progress and archives stay in localStorage on your device.
+    <!-- Custom Confirm Modal (no browser alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+            <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+            <p id="confirm-message" class="text-sm text-slate-600"></p>
+            <div class="flex justify-end gap-2">
+                <button id="confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+                <button id="confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 py-5 border-t border-slate-200 bg-white">
+        All progress, sets, and archives are stored locally on this device. Use Export / Import JSON to move sets between devices.
     </footer>
 
     <script>
-        const STORAGE_KEY = "english_learning_journey_v4";
-        const MAX_POOL_SIZE = 1000;
+        // Storage key and metadata
+        const STORAGE_KEY = "universal_language_journey_v2";
 
-        const SCENARIO_META = [
-            { key: "all", label: "All" },
-            { key: "daily", label: "🏠 Daily Life" },
-            { key: "work", label: "💼 Work" }
+        const SOURCE_LANGUAGE_META = [
+            { code: "tr", name: "Turkish", short: "TR", speech: "tr-TR" },
+            { code: "en", name: "English", short: "EN", speech: "en-US" },
+            { code: "nl", name: "Dutch", short: "NL", speech: "nl-NL" },
+            { code: "lt", name: "Lithuanian", short: "LT", speech: "lt-LT" }
         ];
 
-        const TENSE_META = [
+        const TARGET_LANGUAGE_META = [
+            { code: "en", name: "English", short: "EN", speech: "en-US" },
+            { code: "nl", name: "Dutch", short: "NL", speech: "nl-NL" }
+        ];
+
+        const ALL_TENSES = [
             { key: "simplePresent", label: "Simple Present" },
             { key: "presentContinuous", label: "Present Continuous" },
             { key: "pastSimple", label: "Past Simple" },
             { key: "future", label: "Future" },
-            { key: "presentPerfect", label: "Present Perfect" }
+            { key: "presentPerfect", label: "Present Perfect", optional: true }
         ];
 
-        // Clean, polite, warm, and professional starter cards (Daily Life & Work)
+        const SCENARIOS = [
+            { id: "all", label: "All" },
+            { id: "daily", label: "Daily Life" },
+            { id: "work", label: "Work" }
+        ];
+
+        // Clean, polite, warm starter cards
         const STARTER_VOCAB = [
             {
-                word: "Take care of",
-                meaning: "İlgilenmek, halletmek",
-                pronunciation: "teyk keer ov",
-                scenario: "daily",
-                partOfSpeech: "phrasal verb",
-                tenses: {
-                    simplePresent: { en: "I usually take care of errands on Saturday mornings.", tr: "Genellikle cumartesi sabahları günlük işlerimi hallederim." },
-                    presentContinuous: { en: "I am taking care of a few personal matters today.", tr: "Bugün birkaç kişisel işimle ilgileniyorum." },
-                    pastSimple: { en: "I took care of that issue yesterday afternoon.", tr: "O konuyu dün öğleden sonra hallettim." },
-                    future: { en: "I will take care of it first thing tomorrow.", tr: "Yarın ilk iş bununla ilgileneceğim." },
-                    presentPerfect: { en: "I have already taken care of the arrangements.", tr: "Düzenlemeleri çoktan hallettim." }
-                }
-            },
-            {
-                word: "Get back to",
-                meaning: "Geri dönüş yapmak",
-                pronunciation: "get bek tu",
-                scenario: "daily",
-                partOfSpeech: "phrasal verb",
-                tenses: {
-                    simplePresent: { en: "Thank you for your patience; I always try to get back to everyone promptly.", tr: "Sabrınız için teşekkürler; herkese zamanında geri dönüş yapmaya çalışırım." },
-                    presentContinuous: { en: "I am getting back to you regarding your kind message.", tr: "Nazik mesajınızla ilgili size geri dönüş yapıyorum." },
-                    pastSimple: { en: "Sorry for getting back to you late yesterday.", tr: "Dün geç dönüş yaptığım için kusura bakmayın." },
-                    future: { en: "I will get back to you as soon as I confirm the time.", tr: "Saati netleştirir netleştirmek size geri dönüş yapacağım." },
-                    presentPerfect: { en: "I have just gotten back to her with the update.", tr: "Güncellemeyle birlikte ona az önce geri dönüş yaptım." }
-                }
-            },
-            {
-                word: "Hold the door",
-                meaning: "Kapıyı tutmak",
-                pronunciation: "hold dı dor",
-                scenario: "daily",
-                partOfSpeech: "phrase",
-                tenses: {
-                    simplePresent: { en: "Our neighbors politely hold the door for each other.", tr: "Komşularımız birbirleri için kapıyı nazikçe tutar." },
-                    presentContinuous: { en: "He is kindly holding the door for us.", tr: "Bizim için kapıyı nazikçe tutuyor." },
-                    pastSimple: { en: "She held the door while I carried the groceries.", tr: "Poşetleri taşırken kapıyı tuttu." },
-                    future: { en: "I will hold the door for you, please go ahead.", tr: "Sizin için kapıyı tutacağım, lütfen buyurun." },
-                    presentPerfect: { en: "Thank you, you have been very kind to hold the door.", tr: "Teşekkür ederim, kapıyı tutarak çok nazik davrandınız." }
-                }
-            },
-            {
                 word: "Appreciate",
-                meaning: "Takdir etmek, minnettar olmak",
-                pronunciation: "e-pri-şi-eyt",
+                meaning: "Takdir etmek",
                 scenario: "work",
-                partOfSpeech: "verb",
                 tenses: {
-                    simplePresent: { en: "I really appreciate your clear feedback.", tr: "Net geri bildiriminizi gerçekten takdir ediyorum." },
-                    presentContinuous: { en: "We are appreciating everyone's extra effort this week.", tr: "Bu hafta herkesin ekstra çabasını takdir ediyoruz." },
-                    pastSimple: { en: "I appreciated your help with the report yesterday.", tr: "Dün rapordaki yardımınız için minnettar kaldım." },
-                    future: { en: "I will appreciate a quick update before Friday.", tr: "Cuma gününden önce kısa bir güncelleme paylaşırsanız memnun olurum." },
-                    presentPerfect: { en: "I have always appreciated our respectful teamwork.", tr: "Saygılı ekip çalışmamızı her zaman takdir ettim." }
+                    simplePresent: { en: "I really appreciate your help.", tr: "Yardımınızı gerçekten takdir ediyorum." },
+                    pastSimple: { en: "We appreciated your clear feedback.", tr: "Açık geri bildiriminizi takdir ettik." },
+                    future: { en: "I will appreciate an update tomorrow.", tr: "Yarın bir güncellemeden memnun olurum." },
+                    presentPerfect: { en: "I have always appreciated your support.", tr: "Desteğinizi her zaman takdir etmişimdir." }
                 }
             },
             {
-                word: "Keep in the loop",
-                meaning: "Gelişmelerden haberdar etmek",
-                pronunciation: "kiip in dı luup",
-                scenario: "work",
-                partOfSpeech: "phrase",
+                word: "Convenient",
+                meaning: "Uygun, elverişli",
+                scenario: "daily",
                 tenses: {
-                    simplePresent: { en: "She kindly keeps the whole team in the loop.", tr: "Tüm ekibi nazikçe gelişmelerden haberdar eder." },
-                    pastSimple: { en: "He kept us in the loop throughout the project.", tr: "Proje boyunca bizi gelişmelerden haberdar etti." },
-                    future: { en: "I will keep you in the loop if anything changes.", tr: "Bir değişiklik olursa sizi haberdar edeceğim." },
-                    presentPerfect: { en: "We have kept the client in the loop at every step.", tr: "Müşteriyi her adımda gelişmelerden haberdar ettik." }
+                    simplePresent: { en: "Morning is convenient for me.", tr: "Sabah benim için uygundur." },
+                    pastSimple: { en: "The location was very convenient.", tr: "Konum çok elverişliydi." },
+                    future: { en: "Friday afternoon will be convenient.", tr: "Cuma öğleden sonra uygun olacak." }
+                }
+            },
+            {
+                word: "Catch up",
+                meaning: "Arayı kapatmak, sohbet etmek",
+                scenario: "daily",
+                tenses: {
+                    simplePresent: { en: "It is nice to catch up with you.", tr: "Sizinle sohbet etmek çok güzel." },
+                    presentContinuous: { en: "I am catching up on my emails right now.", tr: "Şu an e-postalarımı toparlıyorum." },
+                    pastSimple: { en: "We caught up over coffee yesterday.", tr: "Dün kahve eşliğinde sohbet ettik." },
+                    future: { en: "Let's catch up during lunch today.", tr: "Bugün öğle yemeğinde sohbet edelim." }
                 }
             },
             {
                 word: "On track",
                 meaning: "Planlandığı gibi, takvime uygun",
-                pronunciation: "on trek",
                 scenario: "work",
-                partOfSpeech: "phrase",
                 tenses: {
-                    simplePresent: { en: "Our project is currently on track for launch.", tr: "Projemiz şu anda lansman için planlandığı gibi ilerliyor." },
-                    pastSimple: { en: "Everything was on track during last week's review.", tr: "Geçen haftaki değerlendirmede her şey takvime uygundu." },
-                    future: { en: "We will remain on track if we coordinate well.", tr: "İyi koordine olursak planlandığı gibi ilerleyeceğiz." },
-                    presentPerfect: { en: "The team has stayed on track despite the busy week.", tr: "Yoğun haftaya rağmen ekip takvime uygun ilerledi." }
+                    simplePresent: { en: "Our project is currently on track.", tr: "Projemiz şu anda planlandığı gibi gidiyor." },
+                    pastSimple: { en: "Everything was on track last week.", tr: "Geçen hafta her şey planlandığı gibiydi." },
+                    future: { en: "We will stay on track with clear goals.", tr: "Net hedeflerle takvime uygun ilerleyeceğiz." }
                 }
             },
             {
                 word: "Follow up",
-                meaning: "Takip etmek, nazikçe hatırlatmak",
-                pronunciation: "fo-lo ap",
+                meaning: "Takip etmek, geri dönüş yapmak",
                 scenario: "work",
-                partOfSpeech: "phrasal verb",
                 tenses: {
-                    simplePresent: { en: "I follow up politely with clients every week.", tr: "Her hafta müşterilere nazikçe geri dönüş yapıp takip ederim." },
-                    presentContinuous: { en: "I am following up on my previous email.", tr: "Önceki e-postamın takibini yapıyorum." },
-                    pastSimple: { en: "I followed up with the team yesterday morning.", tr: "Dün sabah ekiple iletişime geçip takip ettim." },
-                    future: { en: "I will follow up with you tomorrow afternoon.", tr: "Yarın öğleden sonra size geri dönüş yapacağım." },
-                    presentPerfect: { en: "I have already followed up regarding the invoice.", tr: "Fatura konusunda çoktan takip mesajı gönderdim." }
-                }
-            },
-            {
-                word: "Reschedule",
-                meaning: "Yeniden planlamak",
-                pronunciation: "ri-ske-cul",
-                scenario: "work",
-                partOfSpeech: "verb",
-                tenses: {
-                    simplePresent: { en: "We sometimes reschedule calls when priorities shift.", tr: "Öncelikler değiştiğinde bazen görüşmeleri yeniden planlarız." },
-                    presentContinuous: { en: "I am rescheduling our meeting to Tuesday morning.", tr: "Toplantımızı salı sabahına yeniden planlıyorum." },
-                    pastSimple: { en: "We politely rescheduled the session yesterday.", tr: "Dün oturumu nazikçe yeniden planladık." },
-                    future: { en: "Could we reschedule for tomorrow if needed?", tr: "Gerekirse yarın için yeniden planlayabilir miyiz?" },
-                    presentPerfect: { en: "They have kindly rescheduled our appointment.", tr: "Randevumuzu nazikçe yeniden planladılar." }
+                    simplePresent: { en: "I follow up politely every week.", tr: "Her hafta nazikçe takip ederim." },
+                    presentContinuous: { en: "I am following up on my last email.", tr: "Son e-postamın takibini yapıyorum." },
+                    pastSimple: { en: "I followed up with the team yesterday.", tr: "Dün ekiple iletişime geçtim." },
+                    future: { en: "I will follow up with you tomorrow.", tr: "Yarın size geri dönüş yapacağım." }
                 }
             }
         ];
 
+        // Helpers
         const $ = (id) => document.getElementById(id);
+
+        let state = loadState();
+        let activeScenario = "all";
+        let audioEnabled = true;
+        let quizItems = [];
+        let quizIndex = 0;
+        let quizCorrect = 0;
+        let quizWrong = 0;
+        let quizKind = "word";
+        let quizAnswered = false;
+        let pendingConfirmAction = null;
 
         function createDefaultState() {
             return {
-                activeSetId: "set-daily-work",
+                sourceLang: "tr",
+                targetLang: "en",
+                includePresentPerfect: true,
+                activeSetId: "set-starter",
                 sets: [
                     {
-                        id: "set-daily-work",
-                        name: "Polite Everyday Pack (Daily Life & Work)",
-                        isDefault: true,
+                        id: "set-starter",
+                        name: "Starter Pack (Daily & Work)",
                         archived: false,
                         cards: JSON.parse(JSON.stringify(STARTER_VOCAB))
                     }
                 ],
-                dayCount: 3,
-                activeDay: "Day 1",
                 dailyPacks: {},
                 completedMissions: {}
             };
-        }
-
-        function normalizeCategory(cat) {
-            if (cat === "work" || cat === "coworkers") return "work";
-            return "daily";
         }
 
         function loadState() {
@@ -1398,86 +434,88 @@
                 if (!parsed || !Array.isArray(parsed.sets) || parsed.sets.length === 0) {
                     return createDefaultState();
                 }
-                const normalizedSets = parsed.sets.map((s) => ({
-                    ...s,
-                    archived: !!s.archived,
-                    cards: Array.isArray(s.cards) ? s.cards.map((c) => ({
-                        ...c,
-                        scenario: normalizeCategory(c.scenario)
-                    })) : []
-                }));
-                const firstActive = normalizedSets.find((s) => !s.archived) || normalizedSets[0];
-                return {
-                    activeSetId: parsed.activeSetId || firstActive.id,
-                    sets: normalizedSets,
-                    dayCount: parsed.dayCount || 3,
-                    activeDay: parsed.activeDay || "Day 1",
-                    dailyPacks: parsed.dailyPacks || {},
-                    completedMissions: parsed.completedMissions || {}
-                };
-            } catch (_) {
+                return parsed;
+            } catch (e) {
                 return createDefaultState();
             }
         }
 
-        let state = loadState();
-        let activeScenario = "all";
-        let isMuted = false;
-
-        let quizKind = "word";
-        let quizScope = "today";
-        let selectedMode = "mixed";
-        let qPool = [];
-        let qList = [];
-        let qIndex = 0;
-        let qCorrect = 0;
-        let qWrong = 0;
-        let qAnswered = false;
-        let qMistakes = [];
-        let activeFeedbackSpeakText = "";
-
-        const selectedTenseByWord = {};
-
-        const screens = {
-            missions: $("screen-missions"),
-            start: $("screen-start"),
-            quiz: $("screen-quiz"),
-            end: $("screen-end"),
-            tenses: $("screen-tenses"),
-            manager: $("screen-manager")
-        };
-
-        const tabs = {
-            missions: $("tab-missions"),
-            wordQuiz: $("tab-word-quiz"),
-            sentenceQuiz: $("tab-sentence-quiz"),
-            tenses: $("tab-tenses"),
-            manager: $("tab-manager")
-        };
-
         function saveState() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showStatus("Could not save data locally.", "error");
+            }
         }
 
-        function getScenarioLabel(key) {
-            const norm = key === "all" ? "all" : normalizeCategory(key);
-            const found = SCENARIO_META.find((s) => s.key === norm);
-            return found ? found.label : "🏠 Daily Life";
+        function showStatus(msg, type = "info") {
+            const el = $("status-banner");
+            el.textContent = msg;
+            el.className = "rounded-xl px-4 py-3 text-sm font-medium border";
+            if (type === "success") {
+                el.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+            } else if (type === "error") {
+                el.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+            } else {
+                el.classList.add("bg-indigo-50", "text-indigo-800", "border-indigo-200");
+            }
+            el.classList.remove("hidden");
+            clearTimeout(window.__statusTimer);
+            window.__statusTimer = setTimeout(() => el.classList.add("hidden"), 4000);
+        }
+
+        function openConfirm(title, message, onConfirm) {
+            $("confirm-title").textContent = title;
+            $("confirm-message").textContent = message;
+            pendingConfirmAction = onConfirm;
+            $("confirm-modal").classList.remove("hidden");
+        }
+
+        function closeConfirm() {
+            pendingConfirmAction = null;
+            $("confirm-modal").classList.add("hidden");
+        }
+
+        function getLangMeta(code) {
+            return SOURCE_LANGUAGE_META.find((l) => l.code === code)
+                || TARGET_LANGUAGE_META.find((l) => l.code === code)
+                || SOURCE_LANGUAGE_META[0];
+        }
+
+        function getActiveTenseMeta() {
+            return ALL_TENSES.filter((t) => !t.optional || state.includePresentPerfect);
         }
 
         function getActiveSets() {
-            return state.sets.filter((s) => !s.archived);
+            const active = state.sets.filter((s) => !s.archived);
+            if (active.length === 0) {
+                const fallback = { id: "set-" + Date.now(), name: "New Set", archived: false, cards: [] };
+                state.sets.push(fallback);
+                state.activeSetId = fallback.id;
+                saveState();
+                return [fallback];
+            }
+            return active;
         }
 
         function getActiveSet() {
-            const activeList = getActiveSets();
-            return activeList.find((s) => s.id === state.activeSetId) || activeList[0] || state.sets[0];
+            const activeSets = getActiveSets();
+            const found = activeSets.find((s) => s.id === state.activeSetId);
+            if (found) return found;
+            state.activeSetId = activeSets[0].id;
+            saveState();
+            return activeSets[0];
         }
 
-        function getFilteredPoolByScenario(cards, scenarioKey) {
-            if (!scenarioKey || scenarioKey === "all") return cards;
-            const filtered = cards.filter((c) => normalizeCategory(c.scenario) === scenarioKey);
-            return filtered.length > 0 ? filtered : cards;
+        function getScenarioLabel(id) {
+            const found = SCENARIOS.find((s) => s.id === id);
+            return found ? found.label : "All";
+        }
+
+        function getFilteredPool(cards, scenario) {
+            if (!Array.isArray(cards)) return [];
+            if (scenario === "all") return cards;
+            return cards.filter((c) => (c.scenario || "daily") === scenario);
         }
 
         function shuffleCopy(arr) {
@@ -1489,7 +527,7 @@
             return copy;
         }
 
-        function hashSeed(str) {
+        function seededHash(str) {
             let h = 2166136261;
             for (let i = 0; i < str.length; i++) {
                 h ^= str.charCodeAt(i);
@@ -1500,158 +538,101 @@
 
         function seededShuffle(arr, seedStr) {
             const copy = [...arr];
-            let s = hashSeed(seedStr);
+            let seed = seededHash(seedStr);
+            const rand = () => {
+                seed = (seed * 1664525 + 1013904223) >>> 0;
+                return seed / 4294967296;
+            };
             for (let i = copy.length - 1; i > 0; i--) {
-                s = (s * 1664525 + 1013904223) >>> 0;
-                const j = s % (i + 1);
+                const j = Math.floor(rand() * (i + 1));
                 [copy[i], copy[j]] = [copy[j], copy[i]];
             }
             return copy;
         }
 
-        function speakEnglish(text, force = false) {
-            if ((isMuted && !force) || !text) return;
+        function speakText(text) {
+            if (!audioEnabled || !("speechSynthesis" in window) || !text) return;
             try {
-                if (!("speechSynthesis" in window)) return;
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(text);
-                u.lang = "en-US";
+                u.lang = getLangMeta(state.targetLang).speech;
                 u.rate = 0.95;
                 window.speechSynthesis.speak(u);
-            } catch (_) {}
+            } catch (e) {}
         }
 
-        function showStatus(el, msg, isErr = false) {
-            if (!el) return;
-            el.textContent = msg;
-            el.classList.remove("hidden", "err");
-            if (isErr) el.classList.add("err");
+        // UI Updaters
+        function updateLanguageUI() {
+            const src = getLangMeta(state.sourceLang);
+            const tgt = getLangMeta(state.targetLang);
+            $("app-badge").textContent = tgt.short;
+            $("header-subtitle").textContent = `${src.short} → ${tgt.short} • Daily Life & Work • Unlimited Words`;
         }
 
-        // Only return real, user-provided tenses — never fabricate dummy sentences
-        function ensureTenses(card) {
-            const t = card.tenses || {};
-            const result = {};
-            if (t.simplePresent && t.simplePresent.en) {
-                result.simplePresent = t.simplePresent;
-            } else if (card.example) {
-                result.simplePresent = { en: card.example, tr: card.meaning || card.word };
-            }
-            if (t.presentContinuous && t.presentContinuous.en) result.presentContinuous = t.presentContinuous;
-            if (t.pastSimple && t.pastSimple.en) result.pastSimple = t.pastSimple;
-            if (t.future && t.future.en) result.future = t.future;
-            if (t.presentPerfect && t.presentPerfect.en) result.presentPerfect = t.presentPerfect;
-            return result;
-        }
+        function populateLanguageSelects() {
+            const srcSel = $("select-source-lang");
+            const tgtSel = $("select-target-lang");
+            srcSel.innerHTML = "";
+            tgtSel.innerHTML = "";
 
-        function buildSentencePool(cards, tenseFilter) {
-            const pool = [];
-            cards.forEach((card) => {
-                const tenses = ensureTenses(card);
-                const keys = tenseFilter && tenseFilter !== "all" ? [tenseFilter] : TENSE_META.map((m) => m.key);
-                keys.forEach((k) => {
-                    const obj = tenses[k];
-                    if (obj && obj.en) {
-                        const meta = TENSE_META.find((m) => m.key === k);
-                        pool.push({
-                            word: obj.en,
-                            meaning: obj.tr || card.meaning,
-                            pronunciation: card.pronunciation || "",
-                            partOfSpeech: meta ? meta.label : k,
-                            example: `${card.word} — ${card.meaning}`
-                        });
-                    }
-                });
+            SOURCE_LANGUAGE_META.forEach((l) => {
+                const o = document.createElement("option");
+                o.value = l.code;
+                o.textContent = `${l.name} (${l.short})`;
+                if (l.code === state.sourceLang) o.selected = true;
+                srcSel.appendChild(o);
             });
-            return pool;
-        }
 
-        function switchTab(target) {
-            Object.values(screens).forEach((s) => s.classList.add("hidden"));
-            Object.values(tabs).forEach((t) => t.classList.remove("active"));
-            $("btn-home").classList.toggle("hidden", target === "missions");
+            TARGET_LANGUAGE_META.forEach((l) => {
+                const o = document.createElement("option");
+                o.value = l.code;
+                o.textContent = `${l.name} (${l.short})`;
+                if (l.code === state.targetLang) o.selected = true;
+                tgtSel.appendChild(o);
+            });
 
-            if (target === "missions") {
-                screens.missions.classList.remove("hidden");
-                tabs.missions.classList.add("active");
-                renderMissions();
-            } else if (target === "wordQuiz") {
-                quizKind = "word";
-                screens.start.classList.remove("hidden");
-                tabs.wordQuiz.classList.add("active");
-                updateQuizStartUI();
-            } else if (target === "sentenceQuiz") {
-                quizKind = "sentence";
-                screens.start.classList.remove("hidden");
-                tabs.sentenceQuiz.classList.add("active");
-                updateQuizStartUI();
-            } else if (target === "tenses") {
-                screens.tenses.classList.remove("hidden");
-                tabs.tenses.classList.add("active");
-                renderTensesBrowser();
-            } else if (target === "manager") {
-                screens.manager.classList.remove("hidden");
-                tabs.manager.classList.add("active");
-                renderManager();
-            }
-        }
-
-        tabs.missions.addEventListener("click", () => switchTab("missions"));
-        tabs.wordQuiz.addEventListener("click", () => switchTab("wordQuiz"));
-        tabs.sentenceQuiz.addEventListener("click", () => switchTab("sentenceQuiz"));
-        tabs.tenses.addEventListener("click", () => switchTab("tenses"));
-        tabs.manager.addEventListener("click", () => switchTab("manager"));
-        $("btn-home").addEventListener("click", () => switchTab("missions"));
-
-        $("btn-audio-toggle").addEventListener("click", () => {
-            isMuted = !isMuted;
-            $("btn-audio-toggle").classList.toggle("audio-on", !isMuted);
-            $("btn-audio-toggle").classList.toggle("audio-off", isMuted);
-            $("audio-icon").textContent = isMuted ? "🔇" : "🔊";
-            $("audio-label").textContent = isMuted ? "Muted" : "Audio On";
-            if (isMuted) {
-                try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
-            }
-        });
-
-        function renderDaySelect() {
-            const sel = $("mission-day");
-            if (!sel) return;
-            sel.innerHTML = "";
-            for (let i = 1; i <= (state.dayCount || 3); i++) {
-                const label = `Day ${i}`;
-                const opt = document.createElement("option");
-                opt.value = label;
-                opt.textContent = label;
-                if (state.activeDay === label) opt.selected = true;
-                sel.appendChild(opt);
-            }
+            $("toggle-present-perfect").checked = Boolean(state.includePresentPerfect);
         }
 
         function renderScenarioBar(containerId, onChange) {
             const bar = $(containerId);
             if (!bar) return;
             bar.innerHTML = "";
-            SCENARIO_META.forEach((sc) => {
+            SCENARIOS.forEach((sc) => {
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.className = "scenario-pill" + (activeScenario === sc.key ? " active" : "");
+                btn.className = "pill-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" + (activeScenario === sc.id ? " active" : "");
                 btn.textContent = sc.label;
                 btn.addEventListener("click", () => {
-                    activeScenario = sc.key;
-                    if (typeof onChange === "function") onChange(sc.key);
+                    activeScenario = sc.id;
+                    onChange();
                 });
                 bar.appendChild(btn);
             });
         }
 
-        function getDailyMissionCards(dayLabel, focus, forceReroll = false) {
+        function renderSetSelects() {
+            const activeSets = getActiveSets();
+            ["mission-set-select", "manager-set-select"].forEach((id) => {
+                const sel = $(id);
+                if (!sel) return;
+                sel.innerHTML = "";
+                activeSets.forEach((s) => {
+                    const opt = document.createElement("option");
+                    opt.value = s.id;
+                    opt.textContent = `${s.name} (${s.cards.length} words)`;
+                    if (s.id === state.activeSetId) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        function getDailyMissionCards(setId, focus, forceReroll = false) {
             const set = getActiveSet();
-            const allCards = set.cards || [];
-            if (allCards.length === 0) return [];
-            const candidates = getFilteredPoolByScenario(allCards, activeScenario);
+            const candidates = getFilteredPool(set.cards || [], activeScenario);
+            if (candidates.length === 0) return [];
             const limit = focus === "quick-5" ? 5 : 10;
-            const key = `${dayLabel}|${focus}|${activeScenario}|${set.id}`;
+            const key = `${setId}|${focus}|${activeScenario}`;
 
             let chosenWords = state.dailyPacks[key];
             if (!Array.isArray(chosenWords) || chosenWords.length === 0 || forceReroll) {
@@ -1662,21 +643,20 @@
                 saveState();
             }
 
-            const map = new Map(allCards.map((c) => [c.word, c]));
-            const resolved = chosenWords.map((w) => map.get(w)).filter(Boolean);
-            return resolved.slice(0, limit);
+            const map = new Map((set.cards || []).map((c) => [c.word, c]));
+            return chosenWords.map((w) => map.get(w)).filter(Boolean).slice(0, limit);
         }
 
         function renderMissions(forceReroll = false) {
-            renderDaySelect();
+            updateLanguageUI();
+            renderSetSelects();
             renderScenarioBar("mission-scenario-bar", () => renderMissions(false));
 
-            const dayLabel = state.activeDay || "Day 1";
-            const focus = $("mission-focus").value || "quick-quiz";
-            const cards = getDailyMissionCards(dayLabel, focus, forceReroll);
             const set = getActiveSet();
-
-            const doneKey = `${dayLabel}|${focus}|${activeScenario}|${set.id}`;
+            const focus = $("mission-focus").value || "quick-quiz";
+            const cards = getDailyMissionCards(set.id, focus, forceReroll);
+            const activeMeta = getActiveTenseMeta();
+            const doneKey = `${set.id}|${focus}|${activeScenario}`;
             const doneSet = new Set(state.completedMissions[doneKey] || []);
 
             const focusLabel =
@@ -1684,44 +664,47 @@
                 focus === "sentence-fill" ? "Sentence Fill-in" :
                 focus === "quick-5" ? "Quick 5-Word Pack" : "Quick Quiz";
 
-            $("mission-progress-text").textContent = `${dayLabel} • ${doneSet.size} / ${cards.length} completed • ${focusLabel}`;
-            $("mission-pool-info").textContent = `Category: ${getScenarioLabel(activeScenario)} • Set: ${set.name} (${set.cards.length} / ${MAX_POOL_SIZE})`;
+            $("mission-progress-text").textContent = `${set.name} • ${doneSet.size} / ${cards.length} completed • ${focusLabel}`;
+            $("mission-pool-info").textContent = `Category: ${getScenarioLabel(activeScenario)} • Total: ${set.cards.length} words (Unlimited)`;
 
-            const list = $("mission-list");
-            list.innerHTML = "";
+            const grid = $("missions-grid");
+            grid.innerHTML = "";
 
             if (cards.length === 0) {
-                list.innerHTML = `<div style="font-size:13px;color:var(--muted);">No words in this set yet. Add or import words in <strong>Sets &amp; Archive</strong>.</div>`;
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No words found in this category. Add words or import JSON in <b>Sets & Archive</b>.</div>`;
                 return;
             }
 
             cards.forEach((card) => {
                 const isDone = doneSet.has(card.word);
-                const tenses = ensureTenses(card);
-                const availableKeys = TENSE_META.map((m) => m.key).filter((k) => tenses[k]);
-                const fallbackKey = availableKeys[0] || "simplePresent";
-                const currentTenseKey = (selectedTenseByWord[card.word] && tenses[selectedTenseByWord[card.word]])
-                    ? selectedTenseByWord[card.word]
-                    : fallbackKey;
-                const currentTenseObj = tenses[currentTenseKey] || null;
-
                 const el = document.createElement("div");
-                el.className = "mission-card" + (isDone ? " done" : "");
+                el.className = "bg-white rounded-2xl border p-4 shadow-sm space-y-3 transition " + (isDone ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200");
 
                 const top = document.createElement("div");
-                top.className = "mission-card-top";
-                top.innerHTML = `
-                    <div>
-                        <span class="theme-tag">${getScenarioLabel(card.scenario)}</span>
-                        <div class="mission-word">${card.word}</div>
-                        <div class="mission-meaning">${card.meaning}${card.pronunciation ? ` • <em>${card.pronunciation}</em>` : ""}</div>
+                top.className = "flex items-start justify-between gap-2";
+
+                const info = document.createElement("div");
+                info.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-base font-bold text-slate-900">${escapeHtml(card.word)}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${card.scenario === "work" ? "Work" : "Daily Life"}</span>
                     </div>
+                    <p dir="auto" class="text-sm text-slate-600 mt-0.5">${escapeHtml(card.meaning)}</p>
                 `;
+
+                const actions = document.createElement("div");
+                actions.className = "flex items-center gap-1.5";
+
+                const speakBtn = document.createElement("button");
+                speakBtn.type = "button";
+                speakBtn.className = "p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs";
+                speakBtn.textContent = "🔊";
+                speakBtn.addEventListener("click", () => speakText(card.word));
 
                 const doneBtn = document.createElement("button");
                 doneBtn.type = "button";
-                doneBtn.className = "btn-pill";
-                doneBtn.textContent = isDone ? "✅ Done" : "Mark Done";
+                doneBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition " + (isDone ? "bg-emerald-600 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700");
+                doneBtn.textContent = isDone ? "✓ Done" : "Mark";
                 doneBtn.addEventListener("click", () => {
                     if (doneSet.has(card.word)) doneSet.delete(card.word);
                     else doneSet.add(card.word);
@@ -1729,659 +712,544 @@
                     saveState();
                     renderMissions(false);
                 });
-                top.appendChild(doneBtn);
+
+                actions.appendChild(speakBtn);
+                actions.appendChild(doneBtn);
+                top.appendChild(info);
+                top.appendChild(actions);
                 el.appendChild(top);
 
-                const actionRow = document.createElement("div");
-                actionRow.style.display = "flex";
-                actionRow.style.gap = "6px";
-                actionRow.style.flexWrap = "wrap";
-
-                const speakWordBtn = document.createElement("button");
-                speakWordBtn.type = "button";
-                speakWordBtn.className = "btn-pill";
-                speakWordBtn.textContent = "🔊 Word";
-                speakWordBtn.addEventListener("click", () => speakEnglish(card.word, true));
-
-                const quickQuizBtn = document.createElement("button");
-                quickQuizBtn.type = "button";
-                quickQuizBtn.className = "btn-pill";
-                quickQuizBtn.textContent = focus === "sentence-fill" ? "Sentence Quiz" : "Start Quiz";
-                quickQuizBtn.addEventListener("click", () => {
-                    if (focus === "sentence-fill" && currentTenseObj) {
-                        quizKind = "sentence";
-                        startQuizEngine(buildSentencePool([card], currentTenseKey), "choice");
-                    } else {
-                        quizKind = "word";
-                        startQuizEngine([card], "choice");
-                    }
-                });
-
-                actionRow.appendChild(speakWordBtn);
-                actionRow.appendChild(quickQuizBtn);
-                el.appendChild(actionRow);
-
-                if (availableKeys.length > 0) {
-                    const tTabs = document.createElement("div");
-                    tTabs.className = "tense-tabs";
-                    TENSE_META.filter((tm) => tenses[tm.key]).forEach((tm) => {
-                        const tb = document.createElement("button");
-                        tb.type = "button";
-                        tb.className = "tense-chip" + (tm.key === currentTenseKey ? " active" : "");
-                        tb.textContent = tm.label;
-                        tb.addEventListener("click", () => {
-                            selectedTenseByWord[card.word] = tm.key;
-                            renderMissions(false);
-                        });
-                        tTabs.appendChild(tb);
-                    });
-                    el.appendChild(tTabs);
-
-                    const escapedWord = card.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                    const maskedEn = currentTenseObj.en.replace(new RegExp(escapedWord, "ig"), "_____");
-
-                    const preview = document.createElement("div");
-                    preview.className = "tense-preview";
-                    preview.innerHTML = `
-                        <div>
-                            <div class="tense-en">${focus === "sentence-fill" ? maskedEn : currentTenseObj.en}</div>
-                            <div class="tense-tr">${currentTenseObj.tr}${focus === "sentence-fill" ? ` • Hint: ${card.word[0]}...` : ""}</div>
-                        </div>
+                // Show first available sentence preview
+                const firstTense = activeMeta.find((t) => card.tenses && card.tenses[t.key] && card.tenses[t.key].en);
+                if (firstTense) {
+                    const pair = card.tenses[firstTense.key];
+                    const ex = document.createElement("div");
+                    ex.className = "rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs space-y-1";
+                    ex.innerHTML = `
+                        <div class="font-semibold text-indigo-600">${firstTense.label}</div>
+                        <div class="text-slate-800 font-medium">${escapeHtml(pair.en)}</div>
+                        ${pair.tr ? `<div dir="auto" class="text-slate-500">${escapeHtml(pair.tr)}</div>` : ""}
                     `;
-                    const speakSentenceBtn = document.createElement("button");
-                    speakSentenceBtn.type = "button";
-                    speakSentenceBtn.className = "btn-pill";
-                    speakSentenceBtn.textContent = "🔊 Listen";
-                    speakSentenceBtn.addEventListener("click", () => speakEnglish(currentTenseObj.en, true));
-                    preview.appendChild(speakSentenceBtn);
-                    el.appendChild(preview);
+                    el.appendChild(ex);
                 }
 
-                list.appendChild(el);
+                grid.appendChild(el);
             });
         }
-
-        $("mission-day").addEventListener("change", () => {
-            state.activeDay = $("mission-day").value;
-            saveState();
-            renderMissions();
-        });
-        $("btn-add-day").addEventListener("click", () => {
-            state.dayCount = (state.dayCount || 3) + 1;
-            state.activeDay = `Day ${state.dayCount}`;
-            saveState();
-            renderMissions();
-        });
-        $("mission-focus").addEventListener("change", () => renderMissions());
-        $("btn-reroll-pack").addEventListener("click", () => renderMissions(true));
-
-        $("btn-mission-word-quiz").addEventListener("click", () => {
-            quizKind = "word";
-            quizScope = "today";
-            const dayLabel = state.activeDay || "Day 1";
-            const focus = $("mission-focus").value || "quick-quiz";
-            const cards = getDailyMissionCards(dayLabel, focus);
-            startQuizEngine(cards, selectedMode);
-        });
-
-        $("btn-mission-sentence-quiz").addEventListener("click", () => {
-            quizKind = "sentence";
-            quizScope = "today";
-            const dayLabel = state.activeDay || "Day 1";
-            const focus = $("mission-focus").value || "quick-quiz";
-            const cards = getDailyMissionCards(dayLabel, focus);
-            const pool = buildSentencePool(cards, "all");
-            startQuizEngine(pool, selectedMode);
-        });
-
-        document.querySelectorAll(".scope-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                quizScope = btn.dataset.scope;
-                document.querySelectorAll(".scope-btn").forEach((b) => b.classList.toggle("active", b === btn));
-            });
-        });
-
-        document.querySelectorAll(".mode-opt").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                selectedMode = btn.dataset.mode;
-                document.querySelectorAll(".mode-opt").forEach((b) => b.classList.toggle("active", b === btn));
-            });
-        });
-
-        function updateQuizStartUI() {
-            const set = getActiveSet();
-            const isSentence = quizKind === "sentence";
-            $("start-chip").textContent = isSentence ? `💬 Sentence Quiz • ${set.name}` : `🧠 Word Quiz • ${set.name}`;
-            $("start-title").textContent = isSentence ? "Tense Sentence Quiz" : "Word Quiz";
-            $("start-desc").textContent = isSentence
-                ? "Read the Turkish sentence, then pick or type the English match."
-                : "Practice vocabulary meanings with multiple-choice or written recall.";
-            $("sentence-tense-filter-wrap").classList.toggle("hidden", !isSentence);
-            renderScenarioBar("quiz-scenario-bar", () => updateQuizStartUI());
-        }
-
-        $("btn-start").addEventListener("click", () => {
-            const dayLabel = state.activeDay || "Day 1";
-            const focus = $("mission-focus").value || "quick-quiz";
-            const baseCards = quizScope === "today" ? getDailyMissionCards(dayLabel, focus) : getActiveSet().cards;
-            const cards = getFilteredPoolByScenario(baseCards, activeScenario);
-            if (quizKind === "sentence") {
-                const tenseFilter = $("select-quiz-tense").value;
-                startQuizEngine(buildSentencePool(cards, tenseFilter), selectedMode);
-            } else {
-                startQuizEngine(cards, selectedMode);
-            }
-        });
-
-        function startQuizEngine(pool, mode) {
-            if (!pool || pool.length === 0) return;
-            qPool = pool;
-            const shouldShuffle = $("toggle-shuffle").checked;
-            const ordered = shouldShuffle ? shuffleCopy(pool) : [...pool];
-            qList = ordered.map((item, idx) => ({
-                ...item,
-                qType: mode === "mixed" ? (idx % 2 === 0 ? "choice" : "written") : mode
-            }));
-            qIndex = 0;
-            qCorrect = 0;
-            qWrong = 0;
-            qMistakes = [];
-
-            Object.values(screens).forEach((s) => s.classList.add("hidden"));
-            screens.quiz.classList.remove("hidden");
-            $("btn-home").classList.remove("hidden");
-            renderQuizQuestion();
-        }
-
-        function renderQuizQuestion() {
-            qAnswered = false;
-            const q = qList[qIndex];
-            $("progress-label").textContent = `Question ${qIndex + 1} / ${qList.length}`;
-            $("score-correct").textContent = qCorrect;
-            $("score-wrong").textContent = qWrong;
-            $("progress-bar").style.width = `${Math.max((qIndex / qList.length) * 100, 6)}%`;
-
-            $("quiz-card").classList.remove("pulse-success", "shake");
-            $("feedback-panel").classList.add("hidden");
-            $("feedback-panel").classList.remove("ok", "bad");
-            $("hint-box").classList.add("hidden");
-            $("q-theme-tag").textContent = q.partOfSpeech || "General";
-            $("q-meaning").textContent = q.meaning;
-
-            if (q.qType === "choice") {
-                $("q-mode-tag").textContent = "🔘 Choice";
-                $("written-form").classList.add("hidden");
-                $("area-choice").classList.remove("hidden");
-                const distractors = shuffleCopy(qPool.filter((x) => x.word !== q.word)).slice(0, 3);
-                const opts = shuffleCopy([q, ...distractors]);
-                $("area-choice").innerHTML = "";
-                opts.forEach((opt) => {
-                    const btn = document.createElement("button");
-                    btn.type = "button";
-                    btn.className = "choice-btn";
-                    btn.innerHTML = `<span>${opt.word}</span><span style="color:#94a3b8;font-size:12px;">🔊</span>`;
-                    btn.addEventListener("click", () => handleQuizChoice(btn, opt, q));
-                    $("area-choice").appendChild(btn);
-                });
-            } else {
-                $("q-mode-tag").textContent = "✍️ Written";
-                $("area-choice").classList.add("hidden");
-                $("written-form").classList.remove("hidden");
-                $("written-input").value = "";
-                $("written-input").disabled = false;
-                $("written-input").className = "written-input";
-                setTimeout(() => { try { $("written-input").focus(); } catch (_) {} }, 60);
-            }
-        }
-
-        function handleQuizChoice(clickedBtn, opt, q) {
-            if (qAnswered) return;
-            qAnswered = true;
-            const isRight = opt.word === q.word;
-            Array.from($("area-choice").children).forEach((b) => {
-                b.disabled = true;
-                if (b.firstElementChild && b.firstElementChild.textContent === q.word) b.classList.add("ok");
-                else if (b === clickedBtn && !isRight) b.classList.add("bad");
-            });
-            finalizeQuizAnswer(isRight, q);
-            speakEnglish(q.word);
-        }
-
-        $("written-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            if (qAnswered) return nextQuizQuestion();
-            const val = $("written-input").value.trim().toLowerCase();
-            if (!val) return;
-            qAnswered = true;
-            const q = qList[qIndex];
-            const isRight = val === q.word.trim().toLowerCase();
-            $("written-input").disabled = true;
-            $("written-input").classList.add(isRight ? "ok" : "bad");
-            finalizeQuizAnswer(isRight, q);
-            speakEnglish(q.word);
-        });
-
-        $("btn-hint").addEventListener("click", () => {
-            const q = qList[qIndex];
-            const masked = q.word.split(" ").map((p) => p[0] + "_".repeat(Math.max(p.length - 1, 1))).join(" ");
-            $("hint-box").textContent = `Hint: "${masked}" (${q.word.length} chars)`;
-            $("hint-box").classList.remove("hidden");
-        });
-
-        function finalizeQuizAnswer(isRight, q) {
-            if (isRight) {
-                qCorrect++;
-                $("feedback-panel").classList.add("ok");
-                $("fb-status").textContent = "Correct! Nice job.";
-                $("quiz-card").classList.add("pulse-success");
-            } else {
-                qWrong++;
-                qMistakes.push(q);
-                $("feedback-panel").classList.add("bad");
-                $("fb-status").textContent = "Correct answer:";
-                $("quiz-card").classList.add("shake");
-            }
-            activeFeedbackSpeakText = q.example || q.word;
-            $("fb-word").textContent = q.word;
-            $("fb-pron").textContent = q.pronunciation ? `(${q.pronunciation})` : "";
-            $("fb-example").textContent = `"${q.example || q.word}"`;
-            $("btn-next").textContent = qIndex === qList.length - 1 ? "View Results →" : "Next Question →";
-            $("score-correct").textContent = qCorrect;
-            $("score-wrong").textContent = qWrong;
-            $("feedback-panel").classList.remove("hidden");
-        }
-
-        function nextQuizQuestion() {
-            if (qIndex + 1 < qList.length) {
-                qIndex++;
-                renderQuizQuestion();
-            } else {
-                showQuizEnd();
-            }
-        }
-
-        $("btn-next").addEventListener("click", nextQuizQuestion);
-        $("btn-speak").addEventListener("click", () => speakEnglish(activeFeedbackSpeakText, true));
-        $("btn-shuffle-now").addEventListener("click", () => {
-            qList = shuffleCopy(qList);
-            qIndex = 0;
-            qCorrect = 0;
-            qWrong = 0;
-            qMistakes = [];
-            renderQuizQuestion();
-        });
-
-        function showQuizEnd() {
-            const total = qList.length;
-            const acc = Math.round((qCorrect / total) * 100);
-            $("end-accuracy").textContent = `${acc}%`;
-            $("end-correct").textContent = qCorrect;
-            $("end-wrong").textContent = qWrong;
-            $("end-emoji").textContent = acc >= 85 ? "🏆" : acc >= 60 ? "👏" : "💪";
-            $("end-subtitle").textContent = acc >= 85 ? "Awesome performance!" : acc >= 60 ? "Solid progress!" : "Repeat this Day session to lock it in.";
-
-            if (qMistakes.length > 0) {
-                $("mistakes-section").classList.remove("hidden");
-                $("mistakes-list").innerHTML = "";
-                qMistakes.forEach((m) => {
-                    const row = document.createElement("div");
-                    row.className = "mistake-card";
-                    row.innerHTML = `<div class="mistake-top"><strong>${m.word}</strong><button type="button" class="btn-pill">🔊 Listen</button></div><div style="font-size:13px;margin-top:4px;">${m.meaning}</div>`;
-                    row.querySelector("button").addEventListener("click", () => speakEnglish(m.word, true));
-                    $("mistakes-list").appendChild(row);
-                });
-            } else {
-                $("mistakes-section").classList.add("hidden");
-            }
-            Object.values(screens).forEach((s) => s.classList.add("hidden"));
-            screens.end.classList.remove("hidden");
-        }
-
-        $("btn-replay").addEventListener("click", () => startQuizEngine(qPool, selectedMode));
-        $("btn-change-mode").addEventListener("click", () => switchTab(quizKind === "sentence" ? "sentenceQuiz" : "wordQuiz"));
 
         function renderTensesBrowser() {
-            renderScenarioBar("tenses-scenario-bar", () => renderTensesBrowser());
-            const query = ($("tense-search").value || "").trim().toLowerCase();
+            renderScenarioBar("tenses-scenario-bar", renderTensesBrowser);
             const set = getActiveSet();
-            let cards = getFilteredPoolByScenario(set.cards || [], activeScenario);
-            if (query) {
-                cards = cards.filter((c) =>
-                    c.word.toLowerCase().includes(query) ||
-                    c.meaning.toLowerCase().includes(query) ||
-                    (c.scenario || "").toLowerCase().includes(query)
-                );
-            }
-
+            const cards = getFilteredPool(set.cards || [], activeScenario);
+            const activeMeta = getActiveTenseMeta();
             const list = $("tenses-list");
             list.innerHTML = "";
+
             if (cards.length === 0) {
-                list.innerHTML = `<div style="font-size:13px;color:var(--muted);">No matching cards found.</div>`;
+                list.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No words to display.</div>`;
                 return;
             }
 
             cards.forEach((card) => {
-                const tenses = ensureTenses(card);
                 const box = document.createElement("div");
-                box.className = "mission-card";
-                box.innerHTML = `
-                    <div>
-                        <span class="theme-tag">${getScenarioLabel(card.scenario)}</span>
-                        <div class="mission-word">${card.word}</div>
-                        <div class="mission-meaning">${card.meaning}</div>
-                    </div>
-                `;
-                const table = document.createElement("div");
-                table.style.display = "flex";
-                table.style.flexDirection = "column";
-                table.style.gap = "6px";
+                box.className = "bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3";
 
-                TENSE_META.forEach((tm) => {
-                    const obj = tenses[tm.key];
-                    if (!obj) return;
-                    const row = document.createElement("div");
-                    row.className = "tense-row";
-                    row.innerHTML = `
+                const head = document.createElement("div");
+                head.className = "flex items-center justify-between border-b border-slate-100 pb-2.5";
+                head.innerHTML = `
+                    <div>
+                        <span class="text-base font-bold text-slate-900">${escapeHtml(card.word)}</span>
+                        <span dir="auto" class="text-sm text-slate-500 ml-2">— ${escapeHtml(card.meaning)}</span>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${card.scenario === "work" ? "Work" : "Daily Life"}</span>
+                `;
+                box.appendChild(head);
+
+                const rows = document.createElement("div");
+                rows.className = "grid grid-cols-1 md:grid-cols-2 gap-2.5";
+                let hasAny = false;
+
+                activeMeta.forEach((t) => {
+                    const pair = card.tenses && card.tenses[t.key];
+                    if (!pair || !pair.en) return;
+                    hasAny = true;
+                    const r = document.createElement("div");
+                    r.className = "rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs space-y-1 flex items-start justify-between gap-2";
+                    r.innerHTML = `
                         <div>
-                            <div style="font-size:10px;font-weight:800;color:var(--primary);text-transform:uppercase;">${tm.label}</div>
-                            <div style="font-size:12px;font-weight:700;">${obj.en}</div>
-                            <div style="font-size:11px;color:var(--muted);">${obj.tr}</div>
+                            <div class="font-semibold text-indigo-600">${t.label}</div>
+                            <div class="text-slate-800 font-medium">${escapeHtml(pair.en)}</div>
+                            ${pair.tr ? `<div dir="auto" class="text-slate-500">${escapeHtml(pair.tr)}</div>` : ""}
                         </div>
                     `;
-                    const b = document.createElement("button");
-                    b.type = "button";
-                    b.className = "btn-pill";
-                    b.textContent = "🔊";
-                    b.addEventListener("click", () => speakEnglish(obj.en, true));
-                    row.appendChild(b);
-                    table.appendChild(row);
+                    const sp = document.createElement("button");
+                    sp.type = "button";
+                    sp.className = "shrink-0 p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100";
+                    sp.textContent = "🔊";
+                    sp.addEventListener("click", () => speakText(pair.en));
+                    r.appendChild(sp);
+                    rows.appendChild(r);
                 });
 
-                box.appendChild(table);
+                if (!hasAny) {
+                    rows.innerHTML = `<div class="text-xs text-slate-400">No sentences added for active tenses yet.</div>`;
+                }
+
+                box.appendChild(rows);
                 list.appendChild(box);
             });
         }
 
-        $("tense-search").addEventListener("input", () => renderTensesBrowser());
-
-        function renderManager() {
-            const activeList = getActiveSets();
-            const archivedList = state.sets.filter((s) => s.archived);
-
-            const sel = $("select-active-set");
-            sel.innerHTML = "";
-            activeList.forEach((s) => {
-                const opt = document.createElement("option");
-                opt.value = s.id;
-                opt.textContent = `${s.name} (${s.cards.length} words)`;
-                if (s.id === state.activeSetId) opt.selected = true;
-                sel.appendChild(opt);
-            });
+        function renderSetsManager() {
+            populateLanguageSelects();
+            renderSetSelects();
 
             const active = getActiveSet();
-            $("btn-delete-set").classList.toggle("hidden", !!active.isDefault || activeList.length <= 1);
-            $("manager-items-title").textContent = `Cards in Active Set (${active.cards.length} / ${MAX_POOL_SIZE})`;
-            $("btn-clear-cards").classList.toggle("hidden", active.cards.length === 0);
-            $("btn-delete-all-archived").classList.toggle("hidden", archivedList.length === 0);
-
-            const archEl = $("archived-sets-list");
-            archEl.innerHTML = "";
-            if (archivedList.length === 0) {
-                archEl.innerHTML = `<div style="font-size:12px;color:var(--muted);">No archived sets yet. Archive a set anytime before importing a new one.</div>`;
-            } else {
-                archivedList.forEach((s) => {
-                    const row = document.createElement("div");
-                    row.className = "tense-row";
-                    row.innerHTML = `<div style="font-size:13px;"><strong>${s.name}</strong> <span style="color:var(--muted);">(${s.cards.length} words)</span></div>`;
-                    const actions = document.createElement("div");
-                    actions.style.display = "flex";
-                    actions.style.gap = "6px";
-
-                    const restoreBtn = document.createElement("button");
-                    restoreBtn.type = "button";
-                    restoreBtn.className = "btn-pill";
-                    restoreBtn.textContent = "↩️ Restore";
-                    restoreBtn.addEventListener("click", () => {
-                        s.archived = false;
-                        state.activeSetId = s.id;
-                        saveState();
-                        renderManager();
-                        showStatus($("manager-set-msg"), `"${s.name}" restored.`);
-                    });
-
-                    const delBtn = document.createElement("button");
-                    delBtn.type = "button";
-                    delBtn.className = "btn-danger";
-                    delBtn.textContent = "Delete";
-                    delBtn.addEventListener("click", () => {
-                        state.sets = state.sets.filter((item) => item.id !== s.id);
-                        saveState();
-                        renderManager();
-                        showStatus($("manager-set-msg"), "Archived set deleted.");
-                    });
-
-                    actions.appendChild(restoreBtn);
-                    actions.appendChild(delBtn);
-                    row.appendChild(actions);
-                    archEl.appendChild(row);
-                });
-            }
+            $("manager-items-title").textContent = `Cards in Active Set (${active.cards.length} words — Unlimited)`;
 
             const list = $("manager-items-list");
             list.innerHTML = "";
             if (active.cards.length === 0) {
-                list.innerHTML = `<div style="font-size:12px;color:var(--muted);">No cards in this set yet.</div>`;
+                list.innerHTML = `<div class="py-6 text-center text-sm text-slate-400">No cards in this set yet.</div>`;
             } else {
-                active.cards.slice(0, 100).forEach((c, idx) => {
+                active.cards.forEach((card, idx) => {
                     const row = document.createElement("div");
-                    row.className = "tense-row";
-                    row.innerHTML = `<div style="font-size:13px;"><strong>${c.word}</strong> — <span style="color:var(--muted);">${c.meaning}</span></div>`;
+                    row.className = "py-3 flex items-center justify-between gap-3";
+                    row.innerHTML = `
+                        <div class="min-w-0">
+                            <div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(card.word)} <span class="text-xs font-normal text-slate-400">• ${card.scenario === "work" ? "Work" : "Daily Life"}</span></div>
+                            <div dir="auto" class="text-xs text-slate-500 truncate">${escapeHtml(card.meaning)}</div>
+                        </div>
+                    `;
                     const del = document.createElement("button");
                     del.type = "button";
-                    del.className = "btn-danger";
+                    del.className = "shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold";
                     del.textContent = "Delete";
                     del.addEventListener("click", () => {
                         active.cards.splice(idx, 1);
                         saveState();
-                        renderManager();
+                        renderSetsManager();
+                        renderMissions();
                     });
                     row.appendChild(del);
                     list.appendChild(row);
                 });
             }
+
+            // Archived sets
+            const archList = $("archived-sets-list");
+            archList.innerHTML = "";
+            const archived = state.sets.filter((s) => s.archived);
+            if (archived.length === 0) {
+                archList.innerHTML = `<div class="text-xs text-slate-400">No archived sets.</div>`;
+            } else {
+                archived.forEach((s) => {
+                    const row = document.createElement("div");
+                    row.className = "flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5";
+                    row.innerHTML = `<div class="text-sm font-semibold text-slate-800">${escapeHtml(s.name)} <span class="text-xs font-normal text-slate-500">(${s.cards.length} words)</span></div>`;
+
+                    const btns = document.createElement("div");
+                    btns.className = "flex gap-2";
+
+                    const restore = document.createElement("button");
+                    restore.type = "button";
+                    restore.className = "px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold";
+                    restore.textContent = "Restore";
+                    restore.addEventListener("click", () => {
+                        s.archived = false;
+                        state.activeSetId = s.id;
+                        saveState();
+                        renderSetsManager();
+                        renderMissions();
+                        showStatus(`Restored "${s.name}".`, "success");
+                    });
+
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold";
+                    remove.textContent = "Delete";
+                    remove.addEventListener("click", () => {
+                        state.sets = state.sets.filter((x) => x.id !== s.id);
+                        saveState();
+                        renderSetsManager();
+                    });
+
+                    btns.appendChild(restore);
+                    btns.appendChild(remove);
+                    row.appendChild(btns);
+                    archList.appendChild(row);
+                });
+            }
         }
 
-        $("select-active-set").addEventListener("change", () => {
-            state.activeSetId = $("select-active-set").value;
+        // Quiz Engine
+        function buildSentencePool(cards) {
+            const activeMeta = getActiveTenseMeta();
+            const pool = [];
+            cards.forEach((c) => {
+                activeMeta.forEach((t) => {
+                    const pair = c.tenses && c.tenses[t.key];
+                    if (pair && pair.en && pair.tr) {
+                        pool.push({
+                            kind: "sentence",
+                            word: c.word,
+                            tenseLabel: t.label,
+                            prompt: pair.tr,
+                            answer: pair.en
+                        });
+                    }
+                });
+            });
+            return shuffleCopy(pool);
+        }
+
+        function startQuiz(items, kind) {
+            if (!items || items.length === 0) {
+                showStatus("Not enough items to start this quiz. Add words or sentences first.", "error");
+                return;
+            }
+            quizKind = kind;
+            quizItems = shuffleCopy(items);
+            quizIndex = 0;
+            quizCorrect = 0;
+            quizWrong = 0;
+            switchScreen("quiz");
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const item = quizItems[quizIndex];
+            const total = quizItems.length;
+
+            $("quiz-progress").textContent = `Question ${quizIndex + 1} / ${total}`;
+            $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
+            $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
+            $("quiz-progress-bar").style.width = `${((quizIndex + 1) / total) * 100}%`;
+            $("quiz-feedback").classList.add("hidden");
+            $("btn-quiz-next").classList.add("hidden");
+
+            const choicesEl = $("quiz-choices");
+            choicesEl.innerHTML = "";
+
+            if (quizKind === "word") {
+                $("quiz-tense-badge").textContent = item.scenario === "work" ? "Work" : "Daily Life";
+                $("quiz-prompt-label").textContent = "MEANING";
+                $("quiz-question-text").textContent = item.meaning;
+                $("quiz-hint-text").textContent = "";
+
+                const allWords = getActiveSet().cards.map((c) => c.word);
+                const distractors = shuffleCopy(allWords.filter((w) => w !== item.word)).slice(0, 3);
+                const options = shuffleCopy([item.word, ...distractors]);
+
+                options.forEach((opt) => {
+                    const btn = createChoiceButton(opt, item.word);
+                    choicesEl.appendChild(btn);
+                });
+            } else {
+                $("quiz-tense-badge").textContent = item.tenseLabel;
+                $("quiz-prompt-label").textContent = "TRANSLATION";
+                $("quiz-question-text").textContent = item.prompt;
+                $("quiz-hint-text").textContent = `Keyword: ${item.word}`;
+
+                const allSentences = quizItems.map((q) => q.answer);
+                const distractors = shuffleCopy(Array.from(new Set(allSentences.filter((s) => s !== item.answer)))).slice(0, 3);
+                const options = shuffleCopy([item.answer, ...distractors]);
+
+                options.forEach((opt) => {
+                    const btn = createChoiceButton(opt, item.answer);
+                    choicesEl.appendChild(btn);
+                });
+            }
+        }
+
+        function createChoiceButton(label, correctValue) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-sm sm:text-base font-medium text-slate-800 transition flex items-center justify-between gap-2";
+
+            const span = document.createElement("span");
+            span.textContent = label;
+            btn.appendChild(span);
+
+            btn.addEventListener("click", () => {
+                if (quizAnswered) return;
+                quizAnswered = true;
+                speakText(label);
+
+                const isRight = label === correctValue;
+                const fb = $("quiz-feedback");
+                fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200");
+
+                if (isRight) {
+                    quizCorrect++;
+                    btn.className = "w-full text-left px-4 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm sm:text-base font-semibold flex items-center justify-between gap-2";
+                    fb.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+                    fb.textContent = "Correct! Great job.";
+                } else {
+                    quizWrong++;
+                    btn.className = "w-full text-left px-4 py-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-900 text-sm sm:text-base font-semibold flex items-center justify-between gap-2";
+                    fb.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+                    fb.textContent = `Not quite. Correct answer: ${correctValue}`;
+                }
+
+                $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
+                $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
+                $("btn-quiz-next").textContent = quizIndex + 1 < quizItems.length ? "Next Question →" : "Finish Quiz";
+                $("btn-quiz-next").classList.remove("hidden");
+            });
+
+            return btn;
+        }
+
+        // Import JSON (updates existing matching words, zero dummy sentences)
+        function importJsonText(rawText) {
+            try {
+                const data = JSON.parse(rawText);
+                const list = Array.isArray(data) ? data : (data && Array.isArray(data.cards) ? data.cards : null);
+                if (!list) {
+                    showStatus("JSON must be an array of word objects.", "error");
+                    return;
+                }
+                const active = getActiveSet();
+                let added = 0;
+                let updated = 0;
+
+                list.forEach((item) => {
+                    if (!item || !item.word || !item.meaning) return;
+                    const cleanCard = {
+                        word: String(item.word).trim(),
+                        meaning: String(item.meaning).trim(),
+                        scenario: item.scenario === "work" ? "work" : "daily",
+                        tenses: item.tenses && typeof item.tenses === "object" ? item.tenses : {}
+                    };
+                    const existingIdx = active.cards.findIndex(
+                        (c) => c.word.toLowerCase() === cleanCard.word.toLowerCase()
+                    );
+                    if (existingIdx >= 0) {
+                        active.cards[existingIdx] = cleanCard;
+                        updated++;
+                    } else {
+                        active.cards.push(cleanCard);
+                        added++;
+                    }
+                });
+
+                saveState();
+                renderSetsManager();
+                renderMissions(true);
+                showStatus(`Imported successfully: ${added} added, ${updated} updated.`, "success");
+                $("bulk-import-text").value = "";
+            } catch (err) {
+                showStatus("Invalid JSON format. Please check your text.", "error");
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function switchScreen(name) {
+            ["missions", "quiz", "tenses", "sets"].forEach((s) => {
+                const el = $(`screen-${s}`);
+                if (el) el.classList.toggle("hidden", s !== name);
+            });
+            document.querySelectorAll(".tab-btn").forEach((btn) => {
+                btn.classList.toggle("active", btn.dataset.tab === name);
+            });
+            if (name === "missions") renderMissions();
+            if (name === "tenses") renderTensesBrowser();
+            if (name === "sets") renderSetsManager();
+        }
+
+        // Event Listeners
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+            btn.addEventListener("click", () => switchScreen(btn.dataset.tab));
+        });
+
+        $("btn-audio-toggle").addEventListener("click", () => {
+            audioEnabled = !audioEnabled;
+            $("btn-audio-toggle").textContent = audioEnabled ? "🔊 Audio On" : "🔇 Audio Off";
+        });
+
+        $("mission-set-select").addEventListener("change", () => {
+            state.activeSetId = $("mission-set-select").value;
             saveState();
-            renderManager();
+            renderMissions();
+        });
+
+        $("manager-set-select").addEventListener("change", () => {
+            state.activeSetId = $("manager-set-select").value;
+            saveState();
+            renderSetsManager();
+            renderMissions();
+        });
+
+        $("mission-focus").addEventListener("change", () => renderMissions(false));
+        $("btn-reroll-pack").addEventListener("click", () => renderMissions(true));
+
+        $("btn-mission-word-quiz").addEventListener("click", () => {
+            const set = getActiveSet();
+            const focus = $("mission-focus").value || "quick-quiz";
+            const cards = getDailyMissionCards(set.id, focus);
+            startQuiz(cards, "word");
+        });
+
+        $("btn-mission-sentence-quiz").addEventListener("click", () => {
+            const set = getActiveSet();
+            const focus = $("mission-focus").value || "quick-quiz";
+            const cards = getDailyMissionCards(set.id, focus);
+            startQuiz(buildSentencePool(cards), "sentence");
+        });
+
+        $("btn-quiz-back").addEventListener("click", () => switchScreen("missions"));
+        $("btn-quiz-speak").addEventListener("click", () => {
+            const item = quizItems[quizIndex];
+            if (!item) return;
+            speakText(quizKind === "word" ? item.word : item.answer);
+        });
+
+        $("btn-quiz-next").addEventListener("click", () => {
+            if (quizIndex + 1 < quizItems.length) {
+                quizIndex++;
+                renderQuizQuestion();
+            } else {
+                showStatus(`Quiz finished! Score: ${quizCorrect} correct, ${quizWrong} wrong.`, "success");
+                switchScreen("missions");
+            }
+        });
+
+        $("select-source-lang").addEventListener("change", () => {
+            state.sourceLang = $("select-source-lang").value;
+            saveState();
+            updateLanguageUI();
+        });
+
+        $("select-target-lang").addEventListener("change", () => {
+            state.targetLang = $("select-target-lang").value;
+            saveState();
+            updateLanguageUI();
+        });
+
+        $("toggle-present-perfect").addEventListener("change", () => {
+            state.includePresentPerfect = $("toggle-present-perfect").checked;
+            saveState();
+            renderMissions();
+            renderTensesBrowser();
+        });
+
+        $("form-create-set").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = $("new-set-name").value.trim();
+            if (!name) return;
+            const newSet = { id: "set-" + Date.now(), name, archived: false, cards: [] };
+            state.sets.push(newSet);
+            state.activeSetId = newSet.id;
+            $("new-set-name").value = "";
+            saveState();
+            renderSetsManager();
+            renderMissions();
+            showStatus(`Created set "${name}".`, "success");
         });
 
         $("btn-archive-set").addEventListener("click", () => {
             const active = getActiveSet();
-            const activeList = getActiveSets();
-            if (activeList.length <= 1) {
-                const newId = "set-" + Date.now();
-                state.sets.push({ id: newId, name: "New Active Set", isDefault: false, archived: false, cards: [] });
-                state.activeSetId = newId;
-            } else {
-                const next = activeList.find((s) => s.id !== active.id);
-                state.activeSetId = next.id;
-            }
             active.archived = true;
             saveState();
-            renderManager();
-            showStatus($("manager-set-msg"), `"${active.name}" moved to Archive.`);
+            renderSetsManager();
+            renderMissions();
+            showStatus(`Archived "${active.name}".`, "info");
         });
 
-        $("btn-create-set").addEventListener("click", () => {
-            const name = $("input-new-set-name").value.trim();
-            if (!name) return showStatus($("manager-set-msg"), "Enter a set name.", true);
-            const id = "set-" + Date.now();
-            state.sets.push({ id, name, isDefault: false, archived: false, cards: [] });
-            state.activeSetId = id;
-            $("input-new-set-name").value = "";
-            saveState();
-            renderManager();
-            showStatus($("manager-set-msg"), `"${name}" created.`);
-        });
-
-        $("btn-delete-set").addEventListener("click", () => {
+        $("btn-export-json").addEventListener("click", () => {
             const active = getActiveSet();
-            if (active.isDefault || getActiveSets().length <= 1) return;
-            state.sets = state.sets.filter((s) => s.id !== active.id);
-            state.activeSetId = getActiveSets()[0].id;
-            saveState();
-            renderManager();
-            showStatus($("manager-set-msg"), "Set deleted.");
+            const blob = new Blob([JSON.stringify(active.cards, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${active.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
         });
 
-        $("btn-delete-all-archived").addEventListener("click", () => {
-            state.sets = state.sets.filter((s) => !s.archived);
-            saveState();
-            renderManager();
-            showStatus($("manager-set-msg"), "All archived sets deleted.");
+        $("btn-bulk-import").addEventListener("click", () => {
+            const raw = $("bulk-import-text").value.trim();
+            if (!raw) return;
+            importJsonText(raw);
         });
 
-        $("btn-clear-cards").addEventListener("click", () => {
-            const active = getActiveSet();
-            active.cards = [];
-            saveState();
-            renderManager();
-            showStatus($("manager-set-msg"), "All cards cleared from active set.");
+        $("input-upload-json").addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => importJsonText(String(reader.result || ""));
+            reader.readAsText(file);
+            e.target.value = "";
         });
 
         $("form-add-item").addEventListener("submit", (e) => {
             e.preventDefault();
             const active = getActiveSet();
-            if (active.cards.length >= MAX_POOL_SIZE) {
-                return showStatus($("import-status-msg"), `Maximum ${MAX_POOL_SIZE} words reached.`, true);
-            }
             const word = $("add-word").value.trim();
             const meaning = $("add-meaning").value.trim();
             if (!word || !meaning) return;
-            const pronunciation = $("add-pron").value.trim();
-            const scenario = normalizeCategory($("add-scenario").value);
-            const partOfSpeech = $("add-pos").value;
 
+            const exEn = $("add-example-en").value.trim();
+            const exTr = $("add-example-tr").value.trim();
             const tenses = {};
-            const cp = $("add-tense-present").value.trim();
-            const cc = $("add-tense-continuous").value.trim();
-            const cpa = $("add-tense-past").value.trim();
-            const cf = $("add-tense-future").value.trim();
-            const cpf = $("add-tense-perfect").value.trim();
-
-            if (cp) tenses.simplePresent = { en: cp, tr: meaning };
-            if (cc) tenses.presentContinuous = { en: cc, tr: meaning };
-            if (cpa) tenses.pastSimple = { en: cpa, tr: meaning };
-            if (cf) tenses.future = { en: cf, tr: meaning };
-            if (cpf) tenses.presentPerfect = { en: cpf, tr: meaning };
-
-            active.cards.push({ word, meaning, pronunciation, scenario, partOfSpeech, tenses });
-            saveState();
-            $("form-add-item").reset();
-            renderManager();
-            showStatus($("import-status-msg"), `"${word}" added.`);
-        });
-
-        function ingestTextData(rawText) {
-            const active = getActiveSet();
-            let incoming = [];
-            const trimmed = rawText.trim();
-            if (trimmed.startsWith("[")) {
-                try {
-                    const arr = JSON.parse(trimmed);
-                    if (Array.isArray(arr)) incoming = arr;
-                } catch (_) {
-                    return showStatus($("import-status-msg"), "Invalid JSON format.", true);
-                }
-            } else {
-                const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-                lines.forEach((line) => {
-                    const parts = line.split("|").map((p) => p.trim());
-                    if (parts.length >= 2) {
-                        incoming.push({
-                            word: parts[0],
-                            meaning: parts[1],
-                            example: parts[2] || "",
-                            scenario: parts[3] || "daily"
-                        });
-                    }
-                });
+            if (exEn) {
+                tenses.simplePresent = { en: exEn, tr: exTr };
             }
 
-            let added = 0;
-            let updated = 0;
-            incoming.forEach((item) => {
-                if (!item || !item.word || !item.meaning) return;
-                const cleanCard = {
-                    word: item.word,
-                    meaning: item.meaning,
-                    pronunciation: item.pronunciation || "",
-                    scenario: normalizeCategory(item.scenario),
-                    partOfSpeech: item.partOfSpeech || "word",
-                    tenses: item.tenses || ensureTenses(item)
-                };
-                const existingIdx = active.cards.findIndex((c) => c.word.toLowerCase() === item.word.toLowerCase());
-                if (existingIdx >= 0) {
-                    active.cards[existingIdx] = cleanCard;
-                    updated++;
-                } else if (active.cards.length < MAX_POOL_SIZE) {
-                    active.cards.push(cleanCard);
-                    added++;
-                }
+            active.cards.push({
+                word,
+                meaning,
+                scenario: $("add-scenario").value,
+                tenses
             });
 
-            if (added === 0 && updated === 0) {
-                return showStatus($("import-status-msg"), "No valid entries found to import.", true);
-            }
-
+            e.target.reset();
             saveState();
-            renderManager();
-            showStatus($("import-status-msg"), `${added} added, ${updated} updated.`);
-        }
-
-        $("btn-import-data").addEventListener("click", () => {
-            ingestTextData($("import-textarea").value);
+            renderSetsManager();
+            renderMissions(true);
+            showStatus(`Added "${word}" to active set.`, "success");
         });
 
-        $("file-import-input").addEventListener("change", (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => ingestTextData(String(reader.result || ""));
-            reader.readAsText(file);
-            e.target.value = "";
+        $("btn-clear-cards").addEventListener("click", () => {
+            const active = getActiveSet();
+            if (active.cards.length === 0) return;
+            openConfirm("Clear All Cards", `Remove all ${active.cards.length} words from "${active.name}"?`, () => {
+                active.cards = [];
+                saveState();
+                renderSetsManager();
+                renderMissions();
+                showStatus("All cards cleared from active set.", "info");
+            });
         });
 
-        $("btn-export-json").addEventListener("click", () => {
-            const dataStr = JSON.stringify(state, null, 2);
-            const blob = new Blob([dataStr], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "english-learning-backup.json";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
+        $("btn-delete-all-archived").addEventListener("click", () => {
+            const count = state.sets.filter((s) => s.archived).length;
+            if (count === 0) return;
+            openConfirm("Delete All Archived Sets", `Permanently delete ${count} archived set(s)?`, () => {
+                state.sets = state.sets.filter((s) => !s.archived);
+                saveState();
+                renderSetsManager();
+                showStatus("All archived sets deleted.", "info");
+            });
         });
 
-        $("btn-reset-defaults").addEventListener("click", () => {
-            state = createDefaultState();
-            saveState();
-            renderManager();
-            renderMissions();
-            showStatus($("manager-set-msg"), "Default pool restored.");
+        $("confirm-cancel").addEventListener("click", closeConfirm);
+        $("confirm-ok").addEventListener("click", () => {
+            const fn = pendingConfirmAction;
+            closeConfirm();
+            if (fn) fn();
         });
 
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && !screens.quiz.classList.contains("hidden") && qAnswered) {
-                e.preventDefault();
-                nextQuizQuestion();
-            }
-        });
-
+        // Init
         renderMissions();
     </script>
 </body>
