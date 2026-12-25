@@ -66,7 +66,7 @@
         <section id="screen-missions" class="space-y-5">
             <!-- Session Controls -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="mission-set-select">
                             Study Session (Active Set)
@@ -78,14 +78,22 @@
                             Focus Mode
                         </label>
                         <select id="mission-focus" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="quick-quiz">Quick Quiz (All / 10)</option>
-                            <option value="tense-use">Use in Tenses</option>
-                            <option value="sentence-fill">Sentence Fill-in</option>
-                            <option value="quick-5">Quick 5-Word Pack</option>
+                            <option value="selected">Focus on Selected Set</option>
+                            <option value="all">Review All Active Sets</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="quiz-mode-select">
+                            Quiz Type
+                        </label>
+                        <select id="quiz-mode-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="choice">Multiple Choice</option>
+                            <option value="mixed">Mixed (Choice + Writing)</option>
+                            <option value="write">Writing (Typing)</option>
                         </select>
                     </div>
                     <button id="btn-reroll-pack" type="button" class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm px-4 py-2.5 transition">
-                        🎲 Shuffle New Pack
+                        🎲 Shuffle Pack
                     </button>
                 </div>
 
@@ -151,6 +159,16 @@
                 </div>
 
                 <div id="quiz-choices" class="grid grid-cols-1 gap-3"></div>
+
+                <!-- Writing Mode Area -->
+                <div id="quiz-write-area" class="hidden space-y-3">
+                    <input id="quiz-write-input" type="text" autocomplete="off" placeholder="Type your answer here..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3.5 text-sm sm:text-base font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    <div class="flex justify-end">
+                        <button id="btn-quiz-submit-write" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                            Check Answer
+                        </button>
+                    </div>
+                </div>
 
                 <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm font-medium border"></div>
 
@@ -406,8 +424,8 @@
         let quizKind = "word";
         let quizAnswered = false;
         let pendingConfirmAction = null;
-
-        function createDefaultState() {
+        let currentQuestionMode = "choice";
+        let quizMode = "choice";
             return {
                 sourceLang: "tr",
                 targetLang: "en",
@@ -603,48 +621,50 @@
                 btn.type = "button";
                 btn.className = "pill-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" + (activeScenario === sc.id ? " active" : "");
                 btn.textContent = sc.label;
-                btn.addEventListener("click", () => {
-                    activeScenario = sc.id;
-                    onChange();
+        function getAllActiveCards() {
+            const seen = new Set();
+            const merged = [];
+            getActiveSets().forEach((s) => {
+                (s.cards || []).forEach((c) => {
+                    const key = (c.word || "").toLowerCase();
+                    if (!key || seen.has(key)) return;
+                    seen.add(key);
+                    merged.push(c);
                 });
-                bar.appendChild(btn);
             });
+            return merged;
         }
 
-        function renderSetSelects() {
-            const activeSets = getActiveSets();
-            ["mission-set-select", "manager-set-select"].forEach((id) => {
-                const sel = $(id);
-                if (!sel) return;
-                sel.innerHTML = "";
-                activeSets.forEach((s) => {
-                    const opt = document.createElement("option");
-                    opt.value = s.id;
-                    opt.textContent = `${s.name} (${s.cards.length} words)`;
-                    if (s.id === state.activeSetId) opt.selected = true;
-                    sel.appendChild(opt);
-                });
-            });
+        function getSessionCardsPool() {
+            const focus = $("mission-focus").value || "selected";
+            return focus === "all" ? getAllActiveCards() : (getActiveSet().cards || []);
+        }
+
+        function normalizeText(str) {
+            return String(str || "")
+                .toLowerCase()
+                .replace(/[.,!?;:"'()]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
         }
 
         function getDailyMissionCards(setId, focus, forceReroll = false) {
-            const set = getActiveSet();
-            const candidates = getFilteredPool(set.cards || [], activeScenario);
+            const sourceCards = focus === "all" ? getAllActiveCards() : (getActiveSet().cards || []);
+            const candidates = getFilteredPool(sourceCards, activeScenario);
             if (candidates.length === 0) return [];
-            const limit = focus === "quick-5" ? 5 : 10;
-            const key = `${setId}|${focus}|${activeScenario}`;
+            const key = `${focus === "all" ? "ALL_ACTIVE" : setId}|${focus}|${activeScenario}`;
 
             let chosenWords = state.dailyPacks[key];
             if (!Array.isArray(chosenWords) || chosenWords.length === 0 || forceReroll) {
                 const seed = forceReroll ? `${key}|${Date.now()}` : key;
-                const picked = seededShuffle(candidates, seed).slice(0, Math.min(limit, candidates.length));
+                const picked = seededShuffle(candidates, seed);
                 chosenWords = picked.map((c) => c.word);
                 state.dailyPacks[key] = chosenWords;
                 saveState();
             }
 
-            const map = new Map((set.cards || []).map((c) => [c.word, c]));
-            return chosenWords.map((w) => map.get(w)).filter(Boolean).slice(0, limit);
+            const map = new Map(sourceCards.map((c) => [c.word, c]));
+            return chosenWords.map((w) => map.get(w)).filter(Boolean);
         }
 
         function renderMissions(forceReroll = false) {
@@ -653,19 +673,17 @@
             renderScenarioBar("mission-scenario-bar", () => renderMissions(false));
 
             const set = getActiveSet();
-            const focus = $("mission-focus").value || "quick-quiz";
+            const focus = $("mission-focus").value || "selected";
             const cards = getDailyMissionCards(set.id, focus, forceReroll);
             const activeMeta = getActiveTenseMeta();
-            const doneKey = `${set.id}|${focus}|${activeScenario}`;
+            const doneKey = `${focus === "all" ? "ALL_ACTIVE" : set.id}|${focus}|${activeScenario}`;
             const doneSet = new Set(state.completedMissions[doneKey] || []);
 
-            const focusLabel =
-                focus === "tense-use" ? "Use in Tenses" :
-                focus === "sentence-fill" ? "Sentence Fill-in" :
-                focus === "quick-5" ? "Quick 5-Word Pack" : "Quick Quiz";
+            const focusLabel = focus === "all" ? "Review All Active Sets" : set.name;
+            const totalInScope = getSessionCardsPool().length;
 
-            $("mission-progress-text").textContent = `${set.name} • ${doneSet.size} / ${cards.length} completed • ${focusLabel}`;
-            $("mission-pool-info").textContent = `Category: ${getScenarioLabel(activeScenario)} • Total: ${set.cards.length} words (Unlimited)`;
+            $("mission-progress-text").textContent = `${focusLabel} • ${doneSet.size} / ${cards.length} completed`;
+            $("mission-pool-info").textContent = `Category: ${getScenarioLabel(activeScenario)} • Scope: ${totalInScope} words (Unlimited)`;
 
             const grid = $("missions-grid");
             grid.innerHTML = "";
@@ -909,12 +927,108 @@
                 return;
             }
             quizKind = kind;
+            quizMode = $("quiz-mode-select") ? $("quiz-mode-select").value : "choice";
             quizItems = shuffleCopy(items);
             quizIndex = 0;
             quizCorrect = 0;
             quizWrong = 0;
             switchScreen("quiz");
             renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const item = quizItems[quizIndex];
+            const total = quizItems.length;
+
+            if (quizMode === "mixed") {
+                currentQuestionMode = quizIndex % 2 === 0 ? "choice" : "write";
+            } else {
+                currentQuestionMode = quizMode;
+            }
+
+            $("quiz-progress").textContent = `Question ${quizIndex + 1} / ${total}`;
+            $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
+            $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
+            $("quiz-progress-bar").style.width = `${((quizIndex + 1) / total) * 100}%`;
+            $("quiz-type-badge").textContent = currentQuestionMode === "write" ? "WRITING" : "CHOICE";
+            $("quiz-feedback").classList.add("hidden");
+            $("btn-quiz-next").classList.add("hidden");
+
+            const choicesEl = $("quiz-choices");
+            const writeArea = $("quiz-write-area");
+            const writeInput = $("quiz-write-input");
+            choicesEl.innerHTML = "";
+            writeInput.value = "";
+            writeInput.disabled = false;
+
+            const correctValue = quizKind === "word" ? item.word : item.answer;
+
+            if (quizKind === "word") {
+                $("quiz-tense-badge").textContent = item.scenario === "work" ? "Work" : "Daily Life";
+                $("quiz-prompt-label").textContent = "MEANING";
+                $("quiz-question-text").textContent = item.meaning;
+                $("quiz-hint-text").textContent = "";
+            } else {
+                $("quiz-tense-badge").textContent = item.tenseLabel;
+                $("quiz-prompt-label").textContent = "TRANSLATION";
+                $("quiz-question-text").textContent = item.prompt;
+                $("quiz-hint-text").textContent = `Keyword: ${item.word}`;
+            }
+
+            if (currentQuestionMode === "write") {
+                choicesEl.classList.add("hidden");
+                writeArea.classList.remove("hidden");
+                setTimeout(() => writeInput.focus(), 50);
+            } else {
+                writeArea.classList.add("hidden");
+                choicesEl.classList.remove("hidden");
+
+                if (quizKind === "word") {
+                    const allWords = getSessionCardsPool().map((c) => c.word);
+                    const distractors = shuffleCopy(allWords.filter((w) => w !== item.word)).slice(0, 3);
+                    const options = shuffleCopy([item.word, ...distractors]);
+                    options.forEach((opt) => choicesEl.appendChild(createChoiceButton(opt, correctValue)));
+                } else {
+                    const allSentences = quizItems.map((q) => q.answer);
+                    const distractors = shuffleCopy(Array.from(new Set(allSentences.filter((s) => s !== item.answer)))).slice(0, 3);
+                    const options = shuffleCopy([item.answer, ...distractors]);
+                    options.forEach((opt) => choicesEl.appendChild(createChoiceButton(opt, correctValue)));
+                }
+            }
+        }
+
+        function checkWrittenAnswer() {
+            if (quizAnswered) return;
+            const inputEl = $("quiz-write-input");
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            const item = quizItems[quizIndex];
+            const correctValue = quizKind === "word" ? item.word : item.answer;
+            const isRight = normalizeText(userText) === normalizeText(correctValue);
+
+            quizAnswered = true;
+            inputEl.disabled = true;
+            speakText(correctValue);
+
+            const fb = $("quiz-feedback");
+            fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200");
+
+            if (isRight) {
+                quizCorrect++;
+                fb.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+                fb.textContent = `Correct! Great job. (${correctValue})`;
+            } else {
+                quizWrong++;
+                fb.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+                fb.textContent = `Not quite. Correct answer: ${correctValue}`;
+            }
+
+            $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
+            $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
+            $("btn-quiz-next").textContent = quizIndex + 1 < quizItems.length ? "Next Question →" : "Finish Quiz";
+            $("btn-quiz-next").classList.remove("hidden");
         }
 
         function renderQuizQuestion() {
@@ -1107,6 +1221,14 @@
         });
 
         $("btn-quiz-back").addEventListener("click", () => switchScreen("missions"));
+        $("btn-quiz-submit-write").addEventListener("click", checkWrittenAnswer);
+        $("quiz-write-input").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                if (quizAnswered) $("btn-quiz-next").click();
+                else checkWrittenAnswer();
+            }
+        });
         $("btn-quiz-speak").addEventListener("click", () => {
             const item = quizItems[quizIndex];
             if (!item) return;
