@@ -1,1378 +1,1175 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Universal Language Learning Tool</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-        .tab-btn.active {
-            background-color: #4f46e5;
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-        }
-        .pill-btn.active {
-            background-color: #0f172a;
-            color: #ffffff;
-            border-color: #0f172a;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Language Learning Tool</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --text: #162033;
+      --muted: #5a677d;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #0f766e;
+      --success-bg: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #dce3ef;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(22, 32, 51, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    label.inline-check {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    button:hover { background: var(--surface-2); }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    button.soft {
+      background: var(--surface-2);
+    }
+
+    .card-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .sentence-display {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 8px 0 6px;
+    }
+
+    .meaning-display {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 12px 14px;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: var(--success); }
+    .feedback.err { background: var(--danger-bg); color: var(--danger); }
+
+    .tense-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .tense-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafbfe;
+    }
+
+    .tense-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .set-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .set-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .set-item.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .status-toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-    <!-- Main Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm" id="app-badge">
-                    EN
-                </div>
-                <div>
-                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Universal Language Tool</h1>
-                    <p class="text-xs text-slate-500" id="header-subtitle">TR → EN • Daily Life & Work • Unlimited Words</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button id="btn-audio-toggle" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
-                    🔊 Audio On
-                </button>
-            </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <div class="max-w-5xl mx-auto px-4 pb-3 flex flex-wrap gap-2">
-            <button type="button" data-tab="missions" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                🎯 Daily Sessions
-            </button>
-            <button type="button" data-tab="tenses" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                📖 Tense Browser
-            </button>
-            <button type="button" data-tab="sets" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                🗂️ Sets & Archive
-            </button>
-        </div>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Universal Language Learning Tool</h1>
+        <p id="statsLine">0 sets · 0 cards</p>
+      </div>
+      <div class="top-controls">
+        <label>
+          Source Language
+          <select id="sourceLangSelect">
+            <option value="tr">Turkish (TR)</option>
+            <option value="en">English (EN)</option>
+            <option value="nl">Dutch (NL)</option>
+            <option value="lt">Lithuanian (LT)</option>
+          </select>
+        </label>
+        <label>
+          Target Language
+          <select id="targetLangSelect">
+            <option value="en">English (EN)</option>
+            <option value="nl">Dutch (NL)</option>
+          </select>
+        </label>
+        <label>
+          AI Provider
+          <select id="aiProviderSelect">
+            <option value="gemini">Gemini</option>
+            <option value="chatgpt">ChatGPT</option>
+          </select>
+        </label>
+      </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-        <!-- Status Toast -->
-        <div id="status-banner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border"></div>
-
-        <!-- TAB 1: DAILY SESSIONS -->
-        <section id="screen-missions" class="space-y-5">
-            <!-- Session Controls -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="mission-set-select">
-                            Study Session (Active Set)
-                        </label>
-                        <select id="mission-set-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="mission-focus">
-                            Focus Mode
-                        </label>
-                        <select id="mission-focus" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="selected">Focus on Selected Set</option>
-                            <option value="all">Review All Active Sets</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="quiz-mode-select">
-                            Quiz Type
-                        </label>
-                        <select id="quiz-mode-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="choice">Multiple Choice</option>
-                            <option value="mixed">Mixed (Choice + Writing)</option>
-                            <option value="write">Writing (Typing)</option>
-                        </select>
-                    </div>
-                    <button id="btn-reroll-pack" type="button" class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm px-4 py-2.5 transition">
-                        🎲 Shuffle Pack
-                    </button>
-                </div>
-
-                <!-- Category Filter Bar -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                    <div id="mission-scenario-bar" class="flex flex-wrap gap-2"></div>
-                    <div class="text-xs text-slate-500 font-medium" id="mission-pool-info"></div>
-                </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
-                <div>
-                    <h2 class="text-sm font-bold text-indigo-950" id="mission-progress-text">Active Set</h2>
-                    <p class="text-xs text-indigo-700 mt-0.5">Practice today's words with polite, warm, natural sentences.</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button id="btn-mission-word-quiz" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
-                        🧠 Word Quiz
-                    </button>
-                    <button id="btn-mission-sentence-quiz" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-semibold transition">
-                        💬 Sentence Quiz
-                    </button>
-                </div>
-            </div>
-
-            <!-- Mission Cards Grid -->
-            <div id="missions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- TAB 2: QUIZ ENGINE -->
-        <section id="screen-quiz" class="hidden space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <button id="btn-quiz-back" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
-                    ← Back to Sessions
-                </button>
-                <div class="flex items-center gap-3 text-sm font-semibold">
-                    <span id="quiz-progress" class="text-slate-600">Question 1 / 1</span>
-                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200" id="quiz-score-correct">0 Correct</span>
-                    <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200" id="quiz-score-wrong">0 Wrong</span>
-                </div>
-            </div>
-
-            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                <div id="quiz-progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span id="quiz-type-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 uppercase">CHOICE</span>
-                        <span id="quiz-tense-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Simple Present</span>
-                    </div>
-                    <button id="btn-quiz-speak" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                        🔊 Listen
-                    </button>
-                </div>
-
-                <div class="space-y-2">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400" id="quiz-prompt-label">MEANING</p>
-                    <h2 id="quiz-question-text" dir="auto" class="text-xl sm:text-2xl font-bold text-slate-900"></h2>
-                    <p id="quiz-hint-text" class="text-sm text-slate-500"></p>
-                </div>
-
-                <div id="quiz-choices" class="grid grid-cols-1 gap-3"></div>
-
-                <!-- Writing Mode Area -->
-                <div id="quiz-write-area" class="hidden space-y-3">
-                    <input id="quiz-write-input" type="text" autocomplete="off" placeholder="Type your answer here..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3.5 text-sm sm:text-base font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                    <div class="flex justify-end">
-                        <button id="btn-quiz-submit-write" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
-                            Check Answer
-                        </button>
-                    </div>
-                </div>
-
-                <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm font-medium border"></div>
-
-                <div class="flex justify-end">
-                    <button id="btn-quiz-next" type="button" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
-                        Next Question →
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 3: TENSE BROWSER -->
-        <section id="screen-tenses" class="hidden space-y-5">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900">Tense Browser</h2>
-                    <p class="text-xs text-slate-500">Review every word in your active set across active tenses.</p>
-                </div>
-                <div id="tenses-scenario-bar" class="flex flex-wrap gap-2"></div>
-            </div>
-            <div id="tenses-list" class="space-y-4"></div>
-        </section>
-
-        <!-- TAB 4: SETS & ARCHIVE -->
-        <section id="screen-sets" class="hidden space-y-6">
-            <!-- Language & Tense Settings -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                <h2 class="text-base font-bold text-slate-900">Language & Tense Settings</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="select-source-lang">
-                            Source Language (Your Language)
-                        </label>
-                        <select id="select-source-lang" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5" for="select-target-lang">
-                            Target Language (Learning)
-                        </label>
-                        <select id="select-target-lang" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
-                    </div>
-                    <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer select-none">
-                        <input id="toggle-present-perfect" type="checkbox" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
-                        <span class="text-sm font-medium text-slate-700">Include Present Perfect</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Active Set & Create New -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                <h2 class="text-base font-bold text-slate-900">Active Set & Create New</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="space-y-3">
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide" for="manager-set-select">Current Active Set</label>
-                        <select id="manager-set-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
-                        <div class="flex flex-wrap gap-2">
-                            <button id="btn-archive-set" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
-                                📦 Archive Set
-                            </button>
-                            <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
-                                ⬇️ Export JSON
-                            </button>
-                        </div>
-                    </div>
-
-                    <form id="form-create-set" class="space-y-3">
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide" for="new-set-name">Create New Set</label>
-                        <div class="flex gap-2">
-                            <input id="new-set-name" type="text" placeholder="e.g., B1 Week 1" class="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-                                + Create
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Bulk JSON Import -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900">Bulk Import (JSON)</h2>
-                        <p class="text-xs text-slate-500">Paste clean JSON arrays to add or update words without generating dummy sentences.</p>
-                    </div>
-                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                        📂 Upload .json File
-                        <input id="input-upload-json" type="file" accept=".json,application/json" class="hidden" />
-                    </label>
-                </div>
-                <textarea id="bulk-import-text" rows="5" placeholder='[{"word":"Appreciate","meaning":"Takdir etmek","scenario":"work","tenses":{"simplePresent":{"en":"I appreciate your help.","tr":"Yardımınızı takdir ediyorum."}}}]' class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                <div class="flex justify-end">
-                    <button id="btn-bulk-import" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-                        Import to Active Set
-                    </button>
-                </div>
-            </div>
-
-            <!-- Add Single Card -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-                <h2 class="text-base font-bold text-slate-900">Add Single Word</h2>
-                <form id="form-add-item" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <input id="add-word" type="text" placeholder="Word / Phrase" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-                    <input id="add-meaning" type="text" placeholder="Meaning" required dir="auto" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-                    <select id="add-scenario" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm">
-                        <option value="daily">Daily Life</option>
-                        <option value="work">Work</option>
-                    </select>
-                    <input id="add-example-en" type="text" placeholder="Simple Present sentence (optional)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-                    <input id="add-example-tr" type="text" placeholder="Translation (optional)" dir="auto" class="rounded-xl border border-slate-300 px-3 py-2 text-sm sm:col-span-2 lg:col-span-3" />
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-                        + Add Word
-                    </button>
-                </form>
-            </div>
-
-            <!-- Active Set Cards List -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 id="manager-items-title" class="text-base font-bold text-slate-900">Cards in Active Set</h2>
-                    <button id="btn-clear-cards" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
-                        🗑️ Clear All Cards
-                    </button>
-                </div>
-                <div id="manager-items-list" class="divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
-            </div>
-
-            <!-- Archived Sets -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-base font-bold text-slate-900">Archived Sets</h2>
-                    <button id="btn-delete-all-archived" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
-                        🗑️ Delete All Archived Sets
-                    </button>
-                </div>
-                <div id="archived-sets-list" class="space-y-2"></div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Custom Confirm Modal (no browser alert/confirm) -->
-    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-            <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
-            <p id="confirm-message" class="text-sm text-slate-600"></p>
-            <div class="flex justify-end gap-2">
-                <button id="confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
-                <button id="confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirm</button>
-            </div>
-        </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="study">Study Session</button>
+      <button class="tab-btn" data-tab="browser">Tense Browser</button>
+      <button class="tab-btn" data-tab="sets">Sets & Archive</button>
     </div>
 
-    <footer class="text-center text-xs text-slate-400 py-5 border-t border-slate-200 bg-white">
-        All progress, sets, and archives are stored locally on this device. Use Export / Import JSON to move sets between devices.
-    </footer>
+    <!-- STUDY SESSION -->
+    <section id="tab-study" class="panel active">
+      <div class="toolbar">
+        <label>
+          Active Set
+          <select id="studySetSelect"></select>
+        </label>
+        <label>
+          Focus Mode
+          <select id="focusModeSelect">
+            <option value="selected">Focus on Selected Set</option>
+            <option value="all">Review All Active Sets</option>
+          </select>
+        </label>
+        <label>
+          Category
+          <select id="categorySelect">
+            <option value="all">All</option>
+            <option value="daily">Daily Life</option>
+            <option value="work">Work</option>
+          </select>
+        </label>
+        <label>
+          Quiz Mode
+          <select id="quizModeSelect">
+            <option value="sentence-mc">Sentence · Multiple Choice</option>
+            <option value="sentence-write">Sentence · Writing</option>
+            <option value="sentence-mixed">Sentence · Mixed</option>
+            <option value="word-mc">Word · Multiple Choice</option>
+            <option value="word-write">Word · Writing</option>
+            <option value="word-mixed">Word · Mixed</option>
+          </select>
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" id="presentPerfectToggle" checked />
+          Include Present Perfect
+        </label>
+        <button id="newQuestionBtn" class="primary">New Question</button>
+      </div>
 
-    <script>
-        // Storage key and metadata
-        const STORAGE_KEY = "universal_language_journey_v2";
+      <div id="quizContainer" class="card-box"></div>
+    </section>
 
-        const SOURCE_LANGUAGE_META = [
-            { code: "tr", name: "Turkish", short: "TR", speech: "tr-TR" },
-            { code: "en", name: "English", short: "EN", speech: "en-US" },
-            { code: "nl", name: "Dutch", short: "NL", speech: "nl-NL" },
-            { code: "lt", name: "Lithuanian", short: "LT", speech: "lt-LT" }
-        ];
+    <!-- TENSE BROWSER -->
+    <section id="tab-browser" class="panel">
+      <div class="toolbar">
+        <label>
+          Card in Pool
+          <select id="browserCardSelect"></select>
+        </label>
+        <button id="browserSpeakBtn" class="soft">🔊 Speak Word</button>
+        <button id="browserAiBtn" class="primary">✨ Inspect with AI</button>
+      </div>
+      <div id="browserContent"></div>
+    </section>
 
-        const TARGET_LANGUAGE_META = [
-            { code: "en", name: "English", short: "EN", speech: "en-US" },
-            { code: "nl", name: "Dutch", short: "NL", speech: "nl-NL" }
-        ];
+    <!-- SETS & ARCHIVE -->
+    <section id="tab-sets" class="panel">
+      <div class="grid-2">
+        <div class="card-box">
+          <h3>Active Set & Create New</h3>
+          <div class="toolbar">
+            <label>
+              New Set Name
+              <input type="text" id="newSetNameInput" placeholder="e.g. Monday Morning" />
+            </label>
+            <button id="createSetBtn" class="primary">Create Set</button>
+          </div>
+          <div id="setsList" class="set-list"></div>
+        </div>
 
-        const ALL_TENSES = [
-            { key: "simplePresent", label: "Simple Present" },
-            { key: "presentContinuous", label: "Present Continuous" },
-            { key: "pastSimple", label: "Past Simple" },
-            { key: "future", label: "Future" },
-            { key: "presentPerfect", label: "Present Perfect", optional: true }
-        ];
+        <div class="card-box">
+          <h3>Split Pool Into Sets</h3>
+          <p style="margin-top:0;color:var(--muted);font-size:0.9rem;">
+            Import everything into All Sets once, then split into 5, 10, 15, or 20-word study sets anytime.
+          </p>
+          <div class="toolbar">
+            <label>
+              Chunk Size
+              <select id="splitSizeSelect">
+                <option value="5">5 words</option>
+                <option value="10" selected>10 words</option>
+                <option value="15">15 words</option>
+                <option value="20">20 words</option>
+              </select>
+            </label>
+            <label>
+              Source Pool
+              <select id="splitSourceSelect">
+                <option value="all">All Active Cards</option>
+                <option value="selected">Selected Set Only</option>
+              </select>
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="splitShuffleCheck" />
+              Shuffle before splitting
+            </label>
+            <button id="splitSetsBtn" class="primary">Split Now</button>
+          </div>
+          <div class="top-controls">
+            <button id="exportAllBtn" class="soft">⬇ Export All Sets JSON</button>
+            <button id="archiveInactiveBtn" class="soft">📦 Archive Other Sets</button>
+            <button id="deleteArchivedBtn" class="danger">🗑 Delete All Archived Sets</button>
+            <button id="clearAllBtn" class="danger">🗑 Clear All Cards</button>
+          </div>
+        </div>
+      </div>
 
-        const SCENARIOS = [
-            { id: "all", label: "All" },
-            { id: "daily", label: "Daily Life" },
-            { id: "work", label: "Work" }
-        ];
+      <div class="card-box">
+        <h3>All Sets Bulk Import (JSON)</h3>
+        <p style="margin-top:0;color:var(--muted);font-size:0.9rem;">
+          Supports <code>{"packs": [...]}</code>, arrays of packs, or flat card arrays. Matching words overwrite cleanly without generating dummy sentences.
+        </p>
+        <textarea id="importJsonArea" placeholder='Paste All Sets JSON here...'></textarea>
+        <div class="top-controls" style="margin-top:10px;">
+          <input type="file" id="importFileInput" accept=".json,application/json" />
+          <button id="importJsonBtn" class="primary">Import All Sets</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
-        // Clean, polite, warm starter cards
-        const STARTER_VOCAB = [
-            {
-                word: "Appreciate",
-                meaning: "Takdir etmek",
-                scenario: "work",
-                tenses: {
-                    simplePresent: { en: "I really appreciate your help.", tr: "Yardımınızı gerçekten takdir ediyorum." },
-                    pastSimple: { en: "We appreciated your clear feedback.", tr: "Açık geri bildiriminizi takdir ettik." },
-                    future: { en: "I will appreciate an update tomorrow.", tr: "Yarın bir güncellemeden memnun olurum." },
-                    presentPerfect: { en: "I have always appreciated your support.", tr: "Desteğinizi her zaman takdir etmişimdir." }
-                }
+  <div id="toast" class="status-toast"></div>
+
+  <script>
+    const STORAGE_KEY = "ullt_state_v2";
+
+    const CORE_TENSES = [
+      { key: "simplePresent", label: "Simple Present" },
+      { key: "presentContinuous", label: "Present Continuous" },
+      { key: "pastSimple", label: "Past Simple" },
+      { key: "future", label: "Future" },
+      { key: "presentPerfect", label: "Present Perfect", optional: true }
+    ];
+
+    const LANG_LOCALE = {
+      en: "en-US",
+      nl: "nl-NL",
+      tr: "tr-TR",
+      lt: "lt-LT"
+    };
+
+    const STARTER_PACKS = [
+      {
+        id: "starter-daily-01",
+        name: "Starter · Daily Life",
+        archived: false,
+        cards: [
+          {
+            word: "Lose track of time",
+            category: "daily",
+            meaning: {
+              tr: "zamanın nasıl geçtiğini unutmak",
+              en: "forget what time it is",
+              nl: "de tijd uit het oog verliezen",
+              lt: "pamesti laiko nuovoką"
             },
-            {
-                word: "Convenient",
-                meaning: "Uygun, elverişli",
-                scenario: "daily",
-                tenses: {
-                    simplePresent: { en: "Morning is convenient for me.", tr: "Sabah benim için uygundur." },
-                    pastSimple: { en: "The location was very convenient.", tr: "Konum çok elverişliydi." },
-                    future: { en: "Friday afternoon will be convenient.", tr: "Cuma öğleden sonra uygun olacak." }
-                }
+            pronunciationTr: "luz trek ov taym",
+            tenses: {
+              en: {
+                simplePresent: "I often lose track of time when I read.",
+                presentContinuous: "I am losing track of time right now.",
+                pastSimple: "I lost track of time at the studio.",
+                future: "I will try not to lose track of time tonight.",
+                presentPerfect: "I have lost track of time before."
+              },
+              nl: {
+                simplePresent: "Ik verlies vaak de tijd uit het oog als ik lees.",
+                presentContinuous: "Ik ben nu de tijd uit het oog aan het verliezen.",
+                pastSimple: "Ik verloor de tijd uit het oog in de studio.",
+                future: "Ik zal proberen de tijd vanavond niet uit het oog te verliezen.",
+                presentPerfect: "Ik ben de tijd vaker uit het oog verloren."
+              }
+            }
+          },
+          {
+            word: "Consider",
+            category: "work",
+            meaning: {
+              tr: "dikkatle değerlendirmek, göz önünde bulundurmak",
+              en: "think carefully about an option",
+              nl: "overwegen, zorgvuldig bekijken",
+              lt: "apsvarstyti"
             },
-            {
-                word: "Catch up",
-                meaning: "Arayı kapatmak, sohbet etmek",
-                scenario: "daily",
-                tenses: {
-                    simplePresent: { en: "It is nice to catch up with you.", tr: "Sizinle sohbet etmek çok güzel." },
-                    presentContinuous: { en: "I am catching up on my emails right now.", tr: "Şu an e-postalarımı toparlıyorum." },
-                    pastSimple: { en: "We caught up over coffee yesterday.", tr: "Dün kahve eşliğinde sohbet ettik." },
-                    future: { en: "Let's catch up during lunch today.", tr: "Bugün öğle yemeğinde sohbet edelim." }
-                }
-            },
-            {
-                word: "On track",
-                meaning: "Planlandığı gibi, takvime uygun",
-                scenario: "work",
-                tenses: {
-                    simplePresent: { en: "Our project is currently on track.", tr: "Projemiz şu anda planlandığı gibi gidiyor." },
-                    pastSimple: { en: "Everything was on track last week.", tr: "Geçen hafta her şey planlandığı gibiydi." },
-                    future: { en: "We will stay on track with clear goals.", tr: "Net hedeflerle takvime uygun ilerleyeceğiz." }
-                }
-            },
-            {
-                word: "Follow up",
-                meaning: "Takip etmek, geri dönüş yapmak",
-                scenario: "work",
-                tenses: {
-                    simplePresent: { en: "I follow up politely every week.", tr: "Her hafta nazikçe takip ederim." },
-                    presentContinuous: { en: "I am following up on my last email.", tr: "Son e-postamın takibini yapıyorum." },
-                    pastSimple: { en: "I followed up with the team yesterday.", tr: "Dün ekiple iletişime geçtim." },
-                    future: { en: "I will follow up with you tomorrow.", tr: "Yarın size geri dönüş yapacağım." }
-                }
+            pronunciationTr: "kansıdır",
+            tenses: {
+              en: {
+                simplePresent: "We consider both plans before deciding.",
+                presentContinuous: "We are considering your feedback today.",
+                pastSimple: "We considered that option last week.",
+                future: "We will consider your request tomorrow.",
+                presentPerfect: "We have considered both plans carefully."
+              },
+              nl: {
+                simplePresent: "We overwegen beide plannen voordat we beslissen.",
+                presentContinuous: "We overwegen vandaag jouw feedback.",
+                pastSimple: "We overwogen die optie vorige week.",
+                future: "We zullen je verzoek morgen overwegen.",
+                presentPerfect: "We hebben beide plannen zorgvuldig overwogen."
+              }
             }
-        ];
+          }
+        ]
+      }
+    ];
 
-        // Helpers
-        const $ = (id) => document.getElementById(id);
+    function defaultState() {
+      return {
+        sourceLang: "tr",
+        targetLang: "en",
+        aiProvider: "gemini",
+        focusMode: "selected",
+        category: "all",
+        quizMode: "sentence-mc",
+        includePresentPerfect: true,
+        activeSetId: STARTER_PACKS[0].id,
+        packs: structuredClone(STARTER_PACKS)
+      };
+    }
 
-        let state = loadState();
-        let activeScenario = "all";
-        let audioEnabled = true;
-        let quizItems = [];
-        let quizIndex = 0;
-        let quizCorrect = 0;
-        let quizWrong = 0;
-        let quizKind = "word";
-        let quizAnswered = false;
-        let pendingConfirmAction = null;
-        let currentQuestionMode = "choice";
-        let quizMode = "choice";
-            return {
-                sourceLang: "tr",
-                targetLang: "en",
-                includePresentPerfect: true,
-                activeSetId: "set-starter",
-                sets: [
-                    {
-                        id: "set-starter",
-                        name: "Starter Pack (Daily & Work)",
-                        archived: false,
-                        cards: JSON.parse(JSON.stringify(STARTER_VOCAB))
-                    }
-                ],
-                dailyPacks: {},
-                completedMissions: {}
-            };
+    let state = loadState();
+    let currentQuestion = null;
+    let answeredCurrent = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          packs: Array.isArray(parsed.packs) && parsed.packs.length ? parsed.packs : base.packs
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function getActiveTenses() {
+      return CORE_TENSES.filter(t => !t.optional || state.includePresentPerfect);
+    }
+
+    function getAllActiveCards() {
+      const cards = [];
+      for (const pack of state.packs) {
+        if (pack.archived) continue;
+        for (const card of pack.cards || []) {
+          cards.push({ ...card, _packId: pack.id, _packName: pack.name });
         }
+      }
+      return cards;
+    }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return createDefaultState();
-                const parsed = JSON.parse(raw);
-                if (!parsed || !Array.isArray(parsed.sets) || parsed.sets.length === 0) {
-                    return createDefaultState();
-                }
-                return parsed;
-            } catch (e) {
-                return createDefaultState();
-            }
+    function getPoolCards() {
+      let pool = [];
+      if (state.focusMode === "all") {
+        pool = getAllActiveCards();
+      } else {
+        const pack = state.packs.find(p => p.id === state.activeSetId) || state.packs[0];
+        pool = (pack?.cards || []).map(c => ({ ...c, _packId: pack.id, _packName: pack.name }));
+      }
+      if (state.category !== "all") {
+        pool = pool.filter(c => (c.category || "daily") === state.category);
+      }
+      return pool;
+    }
+
+    function getCardMeaning(card) {
+      if (typeof card.meaning === "string") return card.meaning;
+      return card.meaning?.[state.sourceLang] || card.meaning?.en || card.meaning?.tr || "";
+    }
+
+    function getCardTenseSentence(card, tenseKey) {
+      const target = state.targetLang;
+      const byLang = card.tenses?.[target];
+      if (byLang && typeof byLang === "object") {
+        return byLang[tenseKey] || "";
+      }
+      if (card.tenses && typeof card.tenses[tenseKey] === "string") {
+        return card.tenses[tenseKey];
+      }
+      return "";
+    }
+
+    function approxTurkishPronunciation(text, targetLang) {
+      const clean = (text || "").toLowerCase().trim();
+      if (!clean) return "";
+      if (targetLang === "nl") {
+        return clean
+          .replace(/ij|ei/g, "ey")
+          .replace(/oe/g, "u")
+          .replace(/ui/g, "öy")
+          .replace(/ou|au/g, "av")
+          .replace(/sch/g, "sğ")
+          .replace(/ch|g/g, "h");
+      }
+      return clean
+        .replace(/th/g, "t")
+        .replace(/tion\b/g, "şın")
+        .replace(/ph/g, "f")
+        .replace(/qu/g, "ku");
+    }
+
+    function speakText(text, lang = state.targetLang) {
+      if (!("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = LANG_LOCALE[lang] || "en-US";
+      window.speechSynthesis.speak(utter);
+    }
+
+    function buildAiPrompt(sentence, tenseLabel) {
+      return [
+        `Analyze this ${state.targetLang} sentence for a ${state.sourceLang} speaker (Tense: ${tenseLabel}): "${sentence}"`,
+        "",
+        "Respond in Turkish using this exact format:",
+        "Cümlenin Anlamı ve İfade İncelemesi",
+        "(Meaning and Nuance)",
+        "[1-2 sentences explaining overall meaning and intent]",
+        '• "[key phrase]": [meaning and contrast with simpler alternatives]',
+        "• Nüans: [tense, register, and usage note]"
+      ].join("\n");
+    }
+
+    function openAiInspector(sentence, tenseLabel) {
+      const prompt = buildAiPrompt(sentence, tenseLabel);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(prompt).catch(() => {});
+      }
+      const baseUrl = state.aiProvider === "chatgpt"
+        ? "https://chatgpt.com/?q="
+        : "https://gemini.google.com/app?q=";
+      const url = baseUrl + encodeURIComponent(prompt);
+      if (url.length <= 3800) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        showToast("Prompt copied & AI opened");
+      } else {
+        window.open(baseUrl.split("?")[0], "_blank", "noopener,noreferrer");
+        showToast("Long prompt copied — paste in AI");
+      }
+    }
+
+    function updateStats() {
+      const totalCards = state.packs.reduce((sum, p) => sum + (p.cards?.length || 0), 0);
+      const activeSets = state.packs.filter(p => !p.archived).length;
+      document.getElementById("statsLine").textContent =
+        `${activeSets} active sets · ${totalCards} total cards (unlimited)`;
+    }
+
+    function renderSetSelectors() {
+      const studySel = document.getElementById("studySetSelect");
+      const activePacks = state.packs.filter(p => !p.archived);
+      if (!activePacks.some(p => p.id === state.activeSetId) && activePacks.length) {
+        state.activeSetId = activePacks[0].id;
+      }
+      studySel.innerHTML = activePacks
+        .map(p => `<option value="${p.id}" ${p.id === state.activeSetId ? "selected" : ""}>${escapeHtml(p.name)} (${p.cards?.length || 0})</option>`)
+        .join("");
+
+      const setsList = document.getElementById("setsList");
+      setsList.innerHTML = state.packs.map(p => `
+        <div class="set-item ${p.id === state.activeSetId ? "active" : ""}">
+          <strong>${escapeHtml(p.name)}</strong>
+          <span style="font-size:0.82rem;color:var(--muted);">${p.cards?.length || 0} cards · ${p.archived ? "Archived" : "Active"}</span>
+          <div class="top-controls">
+            <button data-set-active="${p.id}">Set Active</button>
+            <button data-toggle-archive="${p.id}">${p.archived ? "Restore" : "Archive"}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function resolveQuizSubMode(mode) {
+      const isWord = mode.startsWith("word-");
+      const kind = mode.split("-")[1];
+      if (kind === "mixed") {
+        return { isWord, inputType: Math.random() < 0.5 ? "mc" : "write" };
+      }
+      return { isWord, inputType: kind };
+    }
+
+    function buildQuestion() {
+      const pool = getPoolCards();
+      const container = document.getElementById("quizContainer");
+      answeredCurrent = false;
+
+      if (!pool.length) {
+        currentQuestion = null;
+        container.innerHTML = `<p>No cards in the selected pool. Import sets or switch Focus Mode to <strong>Review All Active Sets</strong>.</p>`;
+        return;
+      }
+
+      const tenses = getActiveTenses();
+      const card = pool[Math.floor(Math.random() * pool.length)];
+      const { isWord, inputType } = resolveQuizSubMode(state.quizMode);
+
+      let tenseObj = tenses[Math.floor(Math.random() * tenses.length)];
+      let sentence = getCardTenseSentence(card, tenseObj.key);
+      if (!sentence) {
+        const fallback = tenses.find(t => getCardTenseSentence(card, t.key));
+        if (fallback) {
+          tenseObj = fallback;
+          sentence = getCardTenseSentence(card, fallback.key);
         }
+      }
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                showStatus("Could not save data locally.", "error");
-            }
+      const meaning = getCardMeaning(card);
+      const promptText = isWord ? meaning : (meaning || tenseObj.label);
+      const expectedAnswer = isWord ? card.word : sentence;
+
+      let options = [];
+      if (inputType === "mc") {
+        const distractors = pool
+          .filter(c => c.word !== card.word)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map(c => isWord ? c.word : (getCardTenseSentence(c, tenseObj.key) || c.word));
+        options = Array.from(new Set([expectedAnswer, ...distractors])).sort(() => Math.random() - 0.5);
+      }
+
+      currentQuestion = {
+        card,
+        tenseObj,
+        isWord,
+        inputType,
+        promptText,
+        expectedAnswer,
+        sentenceForAi: sentence || card.word
+      };
+
+      const pronunciation = card.pronunciationTr || approxTurkishPronunciation(expectedAnswer, state.targetLang);
+
+      container.innerHTML = `
+        <div class="meta-row">
+          <span class="pill">${escapeHtml((card.category || "daily").toUpperCase())}</span>
+          <span class="pill">${escapeHtml(tenseObj.label)}</span>
+          <span class="pill">${inputType === "write" ? "Writing" : "Multiple Choice"}</span>
+        </div>
+        <div class="sentence-display" dir="auto">${escapeHtml(currentQuestion.promptText || "Practice item")}</div>
+        <div class="top-controls" style="margin-bottom:12px;">
+          <button id="quizSpeakBtn" class="soft">🔊 Listen</button>
+          <button id="quizAiBtn" class="soft">✨ Inspect with AI</button>
+        </div>
+        ${inputType === "mc"
+          ? `<div class="options">${options.map(opt => `<button class="option-btn" data-opt="${escapeAttr(opt)}" dir="auto">${escapeHtml(opt)}</button>`).join("")}</div>`
+          : `<div class="toolbar">
+               <input type="text" id="writeAnswerInput" style="flex:1" placeholder="Type your answer..." dir="auto" autocomplete="off" />
+               <button id="checkWriteBtn" class="primary">Check</button>
+             </div>`
         }
-
-        function showStatus(msg, type = "info") {
-            const el = $("status-banner");
-            el.textContent = msg;
-            el.className = "rounded-xl px-4 py-3 text-sm font-medium border";
-            if (type === "success") {
-                el.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
-            } else if (type === "error") {
-                el.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
-            } else {
-                el.classList.add("bg-indigo-50", "text-indigo-800", "border-indigo-200");
-            }
-            el.classList.remove("hidden");
-            clearTimeout(window.__statusTimer);
-            window.__statusTimer = setTimeout(() => el.classList.add("hidden"), 4000);
-        }
-
-        function openConfirm(title, message, onConfirm) {
-            $("confirm-title").textContent = title;
-            $("confirm-message").textContent = message;
-            pendingConfirmAction = onConfirm;
-            $("confirm-modal").classList.remove("hidden");
-        }
-
-        function closeConfirm() {
-            pendingConfirmAction = null;
-            $("confirm-modal").classList.add("hidden");
-        }
-
-        function getLangMeta(code) {
-            return SOURCE_LANGUAGE_META.find((l) => l.code === code)
-                || TARGET_LANGUAGE_META.find((l) => l.code === code)
-                || SOURCE_LANGUAGE_META[0];
-        }
-
-        function getActiveTenseMeta() {
-            return ALL_TENSES.filter((t) => !t.optional || state.includePresentPerfect);
-        }
-
-        function getActiveSets() {
-            const active = state.sets.filter((s) => !s.archived);
-            if (active.length === 0) {
-                const fallback = { id: "set-" + Date.now(), name: "New Set", archived: false, cards: [] };
-                state.sets.push(fallback);
-                state.activeSetId = fallback.id;
-                saveState();
-                return [fallback];
-            }
-            return active;
-        }
-
-        function getActiveSet() {
-            const activeSets = getActiveSets();
-            const found = activeSets.find((s) => s.id === state.activeSetId);
-            if (found) return found;
-            state.activeSetId = activeSets[0].id;
-            saveState();
-            return activeSets[0];
-        }
-
-        function getScenarioLabel(id) {
-            const found = SCENARIOS.find((s) => s.id === id);
-            return found ? found.label : "All";
-        }
-
-        function getFilteredPool(cards, scenario) {
-            if (!Array.isArray(cards)) return [];
-            if (scenario === "all") return cards;
-            return cards.filter((c) => (c.scenario || "daily") === scenario);
-        }
-
-        function shuffleCopy(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        function seededHash(str) {
-            let h = 2166136261;
-            for (let i = 0; i < str.length; i++) {
-                h ^= str.charCodeAt(i);
-                h = Math.imul(h, 16777619);
-            }
-            return h >>> 0;
-        }
-
-        function seededShuffle(arr, seedStr) {
-            const copy = [...arr];
-            let seed = seededHash(seedStr);
-            const rand = () => {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                return seed / 4294967296;
-            };
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(rand() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-
-        function speakText(text) {
-            if (!audioEnabled || !("speechSynthesis" in window) || !text) return;
-            try {
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance(text);
-                u.lang = getLangMeta(state.targetLang).speech;
-                u.rate = 0.95;
-                window.speechSynthesis.speak(u);
-            } catch (e) {}
-        }
-
-        // UI Updaters
-        function updateLanguageUI() {
-            const src = getLangMeta(state.sourceLang);
-            const tgt = getLangMeta(state.targetLang);
-            $("app-badge").textContent = tgt.short;
-            $("header-subtitle").textContent = `${src.short} → ${tgt.short} • Daily Life & Work • Unlimited Words`;
-        }
-
-        function populateLanguageSelects() {
-            const srcSel = $("select-source-lang");
-            const tgtSel = $("select-target-lang");
-            srcSel.innerHTML = "";
-            tgtSel.innerHTML = "";
-
-            SOURCE_LANGUAGE_META.forEach((l) => {
-                const o = document.createElement("option");
-                o.value = l.code;
-                o.textContent = `${l.name} (${l.short})`;
-                if (l.code === state.sourceLang) o.selected = true;
-                srcSel.appendChild(o);
-            });
-
-            TARGET_LANGUAGE_META.forEach((l) => {
-                const o = document.createElement("option");
-                o.value = l.code;
-                o.textContent = `${l.name} (${l.short})`;
-                if (l.code === state.targetLang) o.selected = true;
-                tgtSel.appendChild(o);
-            });
-
-            $("toggle-present-perfect").checked = Boolean(state.includePresentPerfect);
-        }
-
-        function renderScenarioBar(containerId, onChange) {
-            const bar = $(containerId);
-            if (!bar) return;
-            bar.innerHTML = "";
-            SCENARIOS.forEach((sc) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "pill-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" + (activeScenario === sc.id ? " active" : "");
-                btn.textContent = sc.label;
-        function getAllActiveCards() {
-            const seen = new Set();
-            const merged = [];
-            getActiveSets().forEach((s) => {
-                (s.cards || []).forEach((c) => {
-                    const key = (c.word || "").toLowerCase();
-                    if (!key || seen.has(key)) return;
-                    seen.add(key);
-                    merged.push(c);
-                });
-            });
-            return merged;
-        }
-
-        function getSessionCardsPool() {
-            const focus = $("mission-focus").value || "selected";
-            return focus === "all" ? getAllActiveCards() : (getActiveSet().cards || []);
-        }
-
-        function normalizeText(str) {
-            return String(str || "")
-                .toLowerCase()
-                .replace(/[.,!?;:"'()]/g, "")
-                .replace(/\s+/g, " ")
-                .trim();
-        }
-
-        function getDailyMissionCards(setId, focus, forceReroll = false) {
-            const sourceCards = focus === "all" ? getAllActiveCards() : (getActiveSet().cards || []);
-            const candidates = getFilteredPool(sourceCards, activeScenario);
-            if (candidates.length === 0) return [];
-            const key = `${focus === "all" ? "ALL_ACTIVE" : setId}|${focus}|${activeScenario}`;
-
-            let chosenWords = state.dailyPacks[key];
-            if (!Array.isArray(chosenWords) || chosenWords.length === 0 || forceReroll) {
-                const seed = forceReroll ? `${key}|${Date.now()}` : key;
-                const picked = seededShuffle(candidates, seed);
-                chosenWords = picked.map((c) => c.word);
-                state.dailyPacks[key] = chosenWords;
-                saveState();
-            }
-
-            const map = new Map(sourceCards.map((c) => [c.word, c]));
-            return chosenWords.map((w) => map.get(w)).filter(Boolean);
-        }
-
-        function renderMissions(forceReroll = false) {
-            updateLanguageUI();
-            renderSetSelects();
-            renderScenarioBar("mission-scenario-bar", () => renderMissions(false));
-
-            const set = getActiveSet();
-            const focus = $("mission-focus").value || "selected";
-            const cards = getDailyMissionCards(set.id, focus, forceReroll);
-            const activeMeta = getActiveTenseMeta();
-            const doneKey = `${focus === "all" ? "ALL_ACTIVE" : set.id}|${focus}|${activeScenario}`;
-            const doneSet = new Set(state.completedMissions[doneKey] || []);
-
-            const focusLabel = focus === "all" ? "Review All Active Sets" : set.name;
-            const totalInScope = getSessionCardsPool().length;
-
-            $("mission-progress-text").textContent = `${focusLabel} • ${doneSet.size} / ${cards.length} completed`;
-            $("mission-pool-info").textContent = `Category: ${getScenarioLabel(activeScenario)} • Scope: ${totalInScope} words (Unlimited)`;
-
-            const grid = $("missions-grid");
-            grid.innerHTML = "";
-
-            if (cards.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No words found in this category. Add words or import JSON in <b>Sets & Archive</b>.</div>`;
-                return;
-            }
-
-            cards.forEach((card) => {
-                const isDone = doneSet.has(card.word);
-                const el = document.createElement("div");
-                el.className = "bg-white rounded-2xl border p-4 shadow-sm space-y-3 transition " + (isDone ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200");
-
-                const top = document.createElement("div");
-                top.className = "flex items-start justify-between gap-2";
-
-                const info = document.createElement("div");
-                info.innerHTML = `
-                    <div class="flex items-center gap-2">
-                        <span class="text-base font-bold text-slate-900">${escapeHtml(card.word)}</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${card.scenario === "work" ? "Work" : "Daily Life"}</span>
-                    </div>
-                    <p dir="auto" class="text-sm text-slate-600 mt-0.5">${escapeHtml(card.meaning)}</p>
-                `;
-
-                const actions = document.createElement("div");
-                actions.className = "flex items-center gap-1.5";
-
-                const speakBtn = document.createElement("button");
-                speakBtn.type = "button";
-                speakBtn.className = "p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs";
-                speakBtn.textContent = "🔊";
-                speakBtn.addEventListener("click", () => speakText(card.word));
-
-                const doneBtn = document.createElement("button");
-                doneBtn.type = "button";
-                doneBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold transition " + (isDone ? "bg-emerald-600 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700");
-                doneBtn.textContent = isDone ? "✓ Done" : "Mark";
-                doneBtn.addEventListener("click", () => {
-                    if (doneSet.has(card.word)) doneSet.delete(card.word);
-                    else doneSet.add(card.word);
-                    state.completedMissions[doneKey] = Array.from(doneSet);
-                    saveState();
-                    renderMissions(false);
-                });
-
-                actions.appendChild(speakBtn);
-                actions.appendChild(doneBtn);
-                top.appendChild(info);
-                top.appendChild(actions);
-                el.appendChild(top);
-
-                // Show first available sentence preview
-                const firstTense = activeMeta.find((t) => card.tenses && card.tenses[t.key] && card.tenses[t.key].en);
-                if (firstTense) {
-                    const pair = card.tenses[firstTense.key];
-                    const ex = document.createElement("div");
-                    ex.className = "rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs space-y-1";
-                    ex.innerHTML = `
-                        <div class="font-semibold text-indigo-600">${firstTense.label}</div>
-                        <div class="text-slate-800 font-medium">${escapeHtml(pair.en)}</div>
-                        ${pair.tr ? `<div dir="auto" class="text-slate-500">${escapeHtml(pair.tr)}</div>` : ""}
-                    `;
-                    el.appendChild(ex);
-                }
-
-                grid.appendChild(el);
-            });
-        }
-
-        function renderTensesBrowser() {
-            renderScenarioBar("tenses-scenario-bar", renderTensesBrowser);
-            const set = getActiveSet();
-            const cards = getFilteredPool(set.cards || [], activeScenario);
-            const activeMeta = getActiveTenseMeta();
-            const list = $("tenses-list");
-            list.innerHTML = "";
-
-            if (cards.length === 0) {
-                list.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No words to display.</div>`;
-                return;
-            }
-
-            cards.forEach((card) => {
-                const box = document.createElement("div");
-                box.className = "bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3";
-
-                const head = document.createElement("div");
-                head.className = "flex items-center justify-between border-b border-slate-100 pb-2.5";
-                head.innerHTML = `
-                    <div>
-                        <span class="text-base font-bold text-slate-900">${escapeHtml(card.word)}</span>
-                        <span dir="auto" class="text-sm text-slate-500 ml-2">— ${escapeHtml(card.meaning)}</span>
-                    </div>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${card.scenario === "work" ? "Work" : "Daily Life"}</span>
-                `;
-                box.appendChild(head);
-
-                const rows = document.createElement("div");
-                rows.className = "grid grid-cols-1 md:grid-cols-2 gap-2.5";
-                let hasAny = false;
-
-                activeMeta.forEach((t) => {
-                    const pair = card.tenses && card.tenses[t.key];
-                    if (!pair || !pair.en) return;
-                    hasAny = true;
-                    const r = document.createElement("div");
-                    r.className = "rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs space-y-1 flex items-start justify-between gap-2";
-                    r.innerHTML = `
-                        <div>
-                            <div class="font-semibold text-indigo-600">${t.label}</div>
-                            <div class="text-slate-800 font-medium">${escapeHtml(pair.en)}</div>
-                            ${pair.tr ? `<div dir="auto" class="text-slate-500">${escapeHtml(pair.tr)}</div>` : ""}
-                        </div>
-                    `;
-                    const sp = document.createElement("button");
-                    sp.type = "button";
-                    sp.className = "shrink-0 p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100";
-                    sp.textContent = "🔊";
-                    sp.addEventListener("click", () => speakText(pair.en));
-                    r.appendChild(sp);
-                    rows.appendChild(r);
-                });
-
-                if (!hasAny) {
-                    rows.innerHTML = `<div class="text-xs text-slate-400">No sentences added for active tenses yet.</div>`;
-                }
-
-                box.appendChild(rows);
-                list.appendChild(box);
-            });
-        }
-
-        function renderSetsManager() {
-            populateLanguageSelects();
-            renderSetSelects();
-
-            const active = getActiveSet();
-            $("manager-items-title").textContent = `Cards in Active Set (${active.cards.length} words — Unlimited)`;
-
-            const list = $("manager-items-list");
-            list.innerHTML = "";
-            if (active.cards.length === 0) {
-                list.innerHTML = `<div class="py-6 text-center text-sm text-slate-400">No cards in this set yet.</div>`;
-            } else {
-                active.cards.forEach((card, idx) => {
-                    const row = document.createElement("div");
-                    row.className = "py-3 flex items-center justify-between gap-3";
-                    row.innerHTML = `
-                        <div class="min-w-0">
-                            <div class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(card.word)} <span class="text-xs font-normal text-slate-400">• ${card.scenario === "work" ? "Work" : "Daily Life"}</span></div>
-                            <div dir="auto" class="text-xs text-slate-500 truncate">${escapeHtml(card.meaning)}</div>
-                        </div>
-                    `;
-                    const del = document.createElement("button");
-                    del.type = "button";
-                    del.className = "shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold";
-                    del.textContent = "Delete";
-                    del.addEventListener("click", () => {
-                        active.cards.splice(idx, 1);
-                        saveState();
-                        renderSetsManager();
-                        renderMissions();
-                    });
-                    row.appendChild(del);
-                    list.appendChild(row);
-                });
-            }
-
-            // Archived sets
-            const archList = $("archived-sets-list");
-            archList.innerHTML = "";
-            const archived = state.sets.filter((s) => s.archived);
-            if (archived.length === 0) {
-                archList.innerHTML = `<div class="text-xs text-slate-400">No archived sets.</div>`;
-            } else {
-                archived.forEach((s) => {
-                    const row = document.createElement("div");
-                    row.className = "flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5";
-                    row.innerHTML = `<div class="text-sm font-semibold text-slate-800">${escapeHtml(s.name)} <span class="text-xs font-normal text-slate-500">(${s.cards.length} words)</span></div>`;
-
-                    const btns = document.createElement("div");
-                    btns.className = "flex gap-2";
-
-                    const restore = document.createElement("button");
-                    restore.type = "button";
-                    restore.className = "px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold";
-                    restore.textContent = "Restore";
-                    restore.addEventListener("click", () => {
-                        s.archived = false;
-                        state.activeSetId = s.id;
-                        saveState();
-                        renderSetsManager();
-                        renderMissions();
-                        showStatus(`Restored "${s.name}".`, "success");
-                    });
-
-                    const remove = document.createElement("button");
-                    remove.type = "button";
-                    remove.className = "px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold";
-                    remove.textContent = "Delete";
-                    remove.addEventListener("click", () => {
-                        state.sets = state.sets.filter((x) => x.id !== s.id);
-                        saveState();
-                        renderSetsManager();
-                    });
-
-                    btns.appendChild(restore);
-                    btns.appendChild(remove);
-                    row.appendChild(btns);
-                    archList.appendChild(row);
-                });
-            }
-        }
-
-        // Quiz Engine
-        function buildSentencePool(cards) {
-            const activeMeta = getActiveTenseMeta();
-            const pool = [];
-            cards.forEach((c) => {
-                activeMeta.forEach((t) => {
-                    const pair = c.tenses && c.tenses[t.key];
-                    if (pair && pair.en && pair.tr) {
-                        pool.push({
-                            kind: "sentence",
-                            word: c.word,
-                            tenseLabel: t.label,
-                            prompt: pair.tr,
-                            answer: pair.en
-                        });
-                    }
-                });
-            });
-            return shuffleCopy(pool);
-        }
-
-        function startQuiz(items, kind) {
-            if (!items || items.length === 0) {
-                showStatus("Not enough items to start this quiz. Add words or sentences first.", "error");
-                return;
-            }
-            quizKind = kind;
-            quizMode = $("quiz-mode-select") ? $("quiz-mode-select").value : "choice";
-            quizItems = shuffleCopy(items);
-            quizIndex = 0;
-            quizCorrect = 0;
-            quizWrong = 0;
-            switchScreen("quiz");
-            renderQuizQuestion();
-        }
-
-        function renderQuizQuestion() {
-            quizAnswered = false;
-            const item = quizItems[quizIndex];
-            const total = quizItems.length;
-
-            if (quizMode === "mixed") {
-                currentQuestionMode = quizIndex % 2 === 0 ? "choice" : "write";
-            } else {
-                currentQuestionMode = quizMode;
-            }
-
-            $("quiz-progress").textContent = `Question ${quizIndex + 1} / ${total}`;
-            $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
-            $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
-            $("quiz-progress-bar").style.width = `${((quizIndex + 1) / total) * 100}%`;
-            $("quiz-type-badge").textContent = currentQuestionMode === "write" ? "WRITING" : "CHOICE";
-            $("quiz-feedback").classList.add("hidden");
-            $("btn-quiz-next").classList.add("hidden");
-
-            const choicesEl = $("quiz-choices");
-            const writeArea = $("quiz-write-area");
-            const writeInput = $("quiz-write-input");
-            choicesEl.innerHTML = "";
-            writeInput.value = "";
-            writeInput.disabled = false;
-
-            const correctValue = quizKind === "word" ? item.word : item.answer;
-
-            if (quizKind === "word") {
-                $("quiz-tense-badge").textContent = item.scenario === "work" ? "Work" : "Daily Life";
-                $("quiz-prompt-label").textContent = "MEANING";
-                $("quiz-question-text").textContent = item.meaning;
-                $("quiz-hint-text").textContent = "";
-            } else {
-                $("quiz-tense-badge").textContent = item.tenseLabel;
-                $("quiz-prompt-label").textContent = "TRANSLATION";
-                $("quiz-question-text").textContent = item.prompt;
-                $("quiz-hint-text").textContent = `Keyword: ${item.word}`;
-            }
-
-            if (currentQuestionMode === "write") {
-                choicesEl.classList.add("hidden");
-                writeArea.classList.remove("hidden");
-                setTimeout(() => writeInput.focus(), 50);
-            } else {
-                writeArea.classList.add("hidden");
-                choicesEl.classList.remove("hidden");
-
-                if (quizKind === "word") {
-                    const allWords = getSessionCardsPool().map((c) => c.word);
-                    const distractors = shuffleCopy(allWords.filter((w) => w !== item.word)).slice(0, 3);
-                    const options = shuffleCopy([item.word, ...distractors]);
-                    options.forEach((opt) => choicesEl.appendChild(createChoiceButton(opt, correctValue)));
-                } else {
-                    const allSentences = quizItems.map((q) => q.answer);
-                    const distractors = shuffleCopy(Array.from(new Set(allSentences.filter((s) => s !== item.answer)))).slice(0, 3);
-                    const options = shuffleCopy([item.answer, ...distractors]);
-                    options.forEach((opt) => choicesEl.appendChild(createChoiceButton(opt, correctValue)));
-                }
-            }
-        }
-
-        function checkWrittenAnswer() {
-            if (quizAnswered) return;
-            const inputEl = $("quiz-write-input");
-            const userText = inputEl.value.trim();
-            if (!userText) return;
-
-            const item = quizItems[quizIndex];
-            const correctValue = quizKind === "word" ? item.word : item.answer;
-            const isRight = normalizeText(userText) === normalizeText(correctValue);
-
-            quizAnswered = true;
-            inputEl.disabled = true;
-            speakText(correctValue);
-
-            const fb = $("quiz-feedback");
-            fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200");
-
-            if (isRight) {
-                quizCorrect++;
-                fb.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
-                fb.textContent = `Correct! Great job. (${correctValue})`;
-            } else {
-                quizWrong++;
-                fb.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
-                fb.textContent = `Not quite. Correct answer: ${correctValue}`;
-            }
-
-            $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
-            $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
-            $("btn-quiz-next").textContent = quizIndex + 1 < quizItems.length ? "Next Question →" : "Finish Quiz";
-            $("btn-quiz-next").classList.remove("hidden");
-        }
-
-        function renderQuizQuestion() {
-            quizAnswered = false;
-            const item = quizItems[quizIndex];
-            const total = quizItems.length;
-
-            $("quiz-progress").textContent = `Question ${quizIndex + 1} / ${total}`;
-            $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
-            $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
-            $("quiz-progress-bar").style.width = `${((quizIndex + 1) / total) * 100}%`;
-            $("quiz-feedback").classList.add("hidden");
-            $("btn-quiz-next").classList.add("hidden");
-
-            const choicesEl = $("quiz-choices");
-            choicesEl.innerHTML = "";
-
-            if (quizKind === "word") {
-                $("quiz-tense-badge").textContent = item.scenario === "work" ? "Work" : "Daily Life";
-                $("quiz-prompt-label").textContent = "MEANING";
-                $("quiz-question-text").textContent = item.meaning;
-                $("quiz-hint-text").textContent = "";
-
-                const allWords = getActiveSet().cards.map((c) => c.word);
-                const distractors = shuffleCopy(allWords.filter((w) => w !== item.word)).slice(0, 3);
-                const options = shuffleCopy([item.word, ...distractors]);
-
-                options.forEach((opt) => {
-                    const btn = createChoiceButton(opt, item.word);
-                    choicesEl.appendChild(btn);
-                });
-            } else {
-                $("quiz-tense-badge").textContent = item.tenseLabel;
-                $("quiz-prompt-label").textContent = "TRANSLATION";
-                $("quiz-question-text").textContent = item.prompt;
-                $("quiz-hint-text").textContent = `Keyword: ${item.word}`;
-
-                const allSentences = quizItems.map((q) => q.answer);
-                const distractors = shuffleCopy(Array.from(new Set(allSentences.filter((s) => s !== item.answer)))).slice(0, 3);
-                const options = shuffleCopy([item.answer, ...distractors]);
-
-                options.forEach((opt) => {
-                    const btn = createChoiceButton(opt, item.answer);
-                    choicesEl.appendChild(btn);
-                });
-            }
-        }
-
-        function createChoiceButton(label, correctValue) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-sm sm:text-base font-medium text-slate-800 transition flex items-center justify-between gap-2";
-
-            const span = document.createElement("span");
-            span.textContent = label;
-            btn.appendChild(span);
-
-            btn.addEventListener("click", () => {
-                if (quizAnswered) return;
-                quizAnswered = true;
-                speakText(label);
-
-                const isRight = label === correctValue;
-                const fb = $("quiz-feedback");
-                fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200");
-
-                if (isRight) {
-                    quizCorrect++;
-                    btn.className = "w-full text-left px-4 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm sm:text-base font-semibold flex items-center justify-between gap-2";
-                    fb.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
-                    fb.textContent = "Correct! Great job.";
-                } else {
-                    quizWrong++;
-                    btn.className = "w-full text-left px-4 py-3.5 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-900 text-sm sm:text-base font-semibold flex items-center justify-between gap-2";
-                    fb.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
-                    fb.textContent = `Not quite. Correct answer: ${correctValue}`;
-                }
-
-                $("quiz-score-correct").textContent = `${quizCorrect} Correct`;
-                $("quiz-score-wrong").textContent = `${quizWrong} Wrong`;
-                $("btn-quiz-next").textContent = quizIndex + 1 < quizItems.length ? "Next Question →" : "Finish Quiz";
-                $("btn-quiz-next").classList.remove("hidden");
-            });
-
-            return btn;
-        }
-
-        // Import JSON (updates existing matching words, zero dummy sentences)
-        function importJsonText(rawText) {
-            try {
-                const data = JSON.parse(rawText);
-                const list = Array.isArray(data) ? data : (data && Array.isArray(data.cards) ? data.cards : null);
-                if (!list) {
-                    showStatus("JSON must be an array of word objects.", "error");
-                    return;
-                }
-                const active = getActiveSet();
-                let added = 0;
-                let updated = 0;
-
-                list.forEach((item) => {
-                    if (!item || !item.word || !item.meaning) return;
-                    const cleanCard = {
-                        word: String(item.word).trim(),
-                        meaning: String(item.meaning).trim(),
-                        scenario: item.scenario === "work" ? "work" : "daily",
-                        tenses: item.tenses && typeof item.tenses === "object" ? item.tenses : {}
-                    };
-                    const existingIdx = active.cards.findIndex(
-                        (c) => c.word.toLowerCase() === cleanCard.word.toLowerCase()
-                    );
-                    if (existingIdx >= 0) {
-                        active.cards[existingIdx] = cleanCard;
-                        updated++;
-                    } else {
-                        active.cards.push(cleanCard);
-                        added++;
-                    }
-                });
-
-                saveState();
-                renderSetsManager();
-                renderMissions(true);
-                showStatus(`Imported successfully: ${added} added, ${updated} updated.`, "success");
-                $("bulk-import-text").value = "";
-            } catch (err) {
-                showStatus("Invalid JSON format. Please check your text.", "error");
-            }
-        }
-
-        function escapeHtml(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
-
-        function switchScreen(name) {
-            ["missions", "quiz", "tenses", "sets"].forEach((s) => {
-                const el = $(`screen-${s}`);
-                if (el) el.classList.toggle("hidden", s !== name);
-            });
-            document.querySelectorAll(".tab-btn").forEach((btn) => {
-                btn.classList.toggle("active", btn.dataset.tab === name);
-            });
-            if (name === "missions") renderMissions();
-            if (name === "tenses") renderTensesBrowser();
-            if (name === "sets") renderSetsManager();
-        }
-
-        // Event Listeners
-        document.querySelectorAll(".tab-btn").forEach((btn) => {
-            btn.addEventListener("click", () => switchScreen(btn.dataset.tab));
+        <div id="quizFeedback" class="feedback" data-pron="${escapeAttr(pronunciation)}"></div>
+      `;
+
+      document.getElementById("quizSpeakBtn").onclick = () => speakText(expectedAnswer);
+      document.getElementById("quizAiBtn").onclick = () => openAiInspector(currentQuestion.sentenceForAi, tenseObj.label);
+
+      if (inputType === "mc") {
+        container.querySelectorAll(".option-btn").forEach(btn => {
+          btn.onclick = () => evaluateAnswer(btn.dataset.opt, btn);
         });
-
-        $("btn-audio-toggle").addEventListener("click", () => {
-            audioEnabled = !audioEnabled;
-            $("btn-audio-toggle").textContent = audioEnabled ? "🔊 Audio On" : "🔇 Audio Off";
+      } else {
+        const input = document.getElementById("writeAnswerInput");
+        document.getElementById("checkWriteBtn").onclick = () => evaluateAnswer(input.value);
+        input.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            if (!answeredCurrent) evaluateAnswer(input.value);
+            else buildQuestion();
+          }
         });
+        input.focus();
+      }
+    }
 
-        $("mission-set-select").addEventListener("change", () => {
-            state.activeSetId = $("mission-set-select").value;
-            saveState();
-            renderMissions();
+    function normalizeCompare(str) {
+      return (str || "").toLowerCase().replace(/[.,!?;:()"']/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function evaluateAnswer(userAnswer, clickedBtn = null) {
+      if (!currentQuestion) return;
+      const fb = document.getElementById("quizFeedback");
+      const pron = fb.dataset.pron || "";
+      const isCorrect = normalizeCompare(userAnswer) === normalizeCompare(currentQuestion.expectedAnswer);
+
+      answeredCurrent = true;
+      fb.className = `feedback show ${isCorrect ? "ok" : "err"}`;
+      fb.innerHTML = isCorrect
+        ? `Correct! (${escapeHtml(pron)})`
+        : `Not quite — Expected: <strong>${escapeHtml(currentQuestion.expectedAnswer)}</strong> (${escapeHtml(pron)})`;
+
+      if (clickedBtn) {
+        document.querySelectorAll(".option-btn").forEach(btn => {
+          if (normalizeCompare(btn.dataset.opt) === normalizeCompare(currentQuestion.expectedAnswer)) {
+            btn.classList.add("correct");
+          } else if (btn === clickedBtn) {
+            btn.classList.add("wrong");
+          }
         });
+      }
+      speakText(currentQuestion.expectedAnswer);
+    }
 
-        $("manager-set-select").addEventListener("change", () => {
-            state.activeSetId = $("manager-set-select").value;
-            saveState();
-            renderSetsManager();
-            renderMissions();
+    function renderBrowser() {
+      const pool = getAllActiveCards();
+      const sel = document.getElementById("browserCardSelect");
+      const content = document.getElementById("browserContent");
+
+      if (!pool.length) {
+        sel.innerHTML = "";
+        content.innerHTML = "<p>No active cards available.</p>";
+        return;
+      }
+
+      const prev = sel.value;
+      sel.innerHTML = pool.map((c, idx) => `<option value="${idx}">${escapeHtml(c.word)}</option>`).join("");
+      if (prev && pool[prev]) sel.value = prev;
+
+      const draw = () => {
+        const card = pool[Number(sel.value) || 0];
+        const tenses = getActiveTenses();
+        content.innerHTML = `
+          <div class="meta-row">
+            <span class="pill">${escapeHtml((card.category || "daily").toUpperCase())}</span>
+            <span class="pill">${escapeHtml(card._packName || "")}</span>
+          </div>
+          <div class="sentence-display" dir="auto">${escapeHtml(card.word)}</div>
+          <div class="meaning-display" dir="auto">${escapeHtml(getCardMeaning(card))}</div>
+          <div class="tense-grid">
+            ${tenses.map(t => {
+              const s = getCardTenseSentence(card, t.key);
+              return `
+                <div class="tense-card">
+                  <h4>${escapeHtml(t.label)}</h4>
+                  <div dir="auto">${escapeHtml(s || "—")}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        document.getElementById("browserSpeakBtn").onclick = () => speakText(card.word);
+        document.getElementById("browserAiBtn").onclick = () => {
+          const firstSentence = getCardTenseSentence(card, tenses[0]?.key) || card.word;
+          openAiInspector(firstSentence, tenses[0]?.label || "General");
+        };
+      };
+
+      sel.onchange = draw;
+      draw();
+    }
+
+    function normalizeImportedPacks(raw) {
+      if (Array.isArray(raw)) {
+        if (raw.length && Array.isArray(raw[0]?.cards)) return raw;
+        return [{ id: "imported-" + Date.now(), name: "Imported All Sets", archived: false, cards: raw }];
+      }
+      if (raw && Array.isArray(raw.packs)) return raw.packs;
+      if (raw && Array.isArray(raw.cards)) {
+        return [{ id: "imported-" + Date.now(), name: "Imported All Sets", archived: false, cards: raw.cards }];
+      }
+      throw new Error("Invalid JSON structure");
+    }
+
+    function importAllSetsFromText(text) {
+      const parsed = JSON.parse(text);
+      const incomingPacks = normalizeImportedPacks(parsed);
+      let importedCount = 0;
+
+      for (const inc of incomingPacks) {
+        const packId = inc.id || `pack-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        let existingPack = state.packs.find(p => p.id === packId || p.name === inc.name);
+        if (!existingPack) {
+          existingPack = {
+            id: packId,
+            name: inc.name || "Imported Pack",
+            archived: false,
+            cards: []
+          };
+          state.packs.push(existingPack);
+        }
+
+        for (const card of inc.cards || []) {
+          if (!card?.word) continue;
+          const idx = existingPack.cards.findIndex(c => c.word.toLowerCase() === card.word.toLowerCase());
+          const cleanCard = {
+            word: card.word,
+            category: card.category === "work" ? "work" : "daily",
+            meaning: card.meaning || "",
+            pronunciationTr: card.pronunciationTr || "",
+            tenses: card.tenses || {}
+          };
+          if (idx >= 0) existingPack.cards[idx] = cleanCard;
+          else existingPack.cards.push(cleanCard);
+          importedCount++;
+        }
+      }
+
+      saveState();
+      renderSetSelectors();
+      renderBrowser();
+      buildQuestion();
+      showToast(`Imported/updated ${importedCount} cards`);
+    }
+
+    function splitIntoSets() {
+      const chunkSize = Number(document.getElementById("splitSizeSelect").value) || 10;
+      const source = document.getElementById("splitSourceSelect").value;
+      const shuffle = document.getElementById("splitShuffleCheck").checked;
+
+      let pool = source === "selected"
+        ? (state.packs.find(p => p.id === state.activeSetId)?.cards || [])
+        : getAllActiveCards();
+
+      pool = pool.map(({ _packId, _packName, ...rest }) => rest);
+      if (shuffle) pool.sort(() => Math.random() - 0.5);
+
+      if (!pool.length) {
+        showToast("No cards to split");
+        return;
+      }
+
+      const created = [];
+      for (let i = 0; i < pool.length; i += chunkSize) {
+        const num = String(Math.floor(i / chunkSize) + 1).padStart(2, "0");
+        const slice = pool.slice(i, i + chunkSize);
+        created.push({
+          id: `split-${chunkSize}-${Date.now()}-${num}`,
+          name: `Split ${chunkSize} · #${num} (${slice.length})`,
+          archived: false,
+          cards: slice
         });
+      }
 
-        $("mission-focus").addEventListener("change", () => renderMissions(false));
-        $("btn-reroll-pack").addEventListener("click", () => renderMissions(true));
+      state.packs.push(...created);
+      state.activeSetId = created[0].id;
+      saveState();
+      renderSetSelectors();
+      buildQuestion();
+      showToast(`Created ${created.length} sets of ${chunkSize}`);
+    }
 
-        $("btn-mission-word-quiz").addEventListener("click", () => {
-            const set = getActiveSet();
-            const focus = $("mission-focus").value || "quick-quiz";
-            const cards = getDailyMissionCards(set.id, focus);
-            startQuiz(cards, "word");
-        });
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-        $("btn-mission-sentence-quiz").addEventListener("click", () => {
-            const set = getActiveSet();
-            const focus = $("mission-focus").value || "quick-quiz";
-            const cards = getDailyMissionCards(set.id, focus);
-            startQuiz(buildSentencePool(cards), "sentence");
-        });
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
 
-        $("btn-quiz-back").addEventListener("click", () => switchScreen("missions"));
-        $("btn-quiz-submit-write").addEventListener("click", checkWrittenAnswer);
-        $("quiz-write-input").addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                if (quizAnswered) $("btn-quiz-next").click();
-                else checkWrittenAnswer();
-            }
-        });
-        $("btn-quiz-speak").addEventListener("click", () => {
-            const item = quizItems[quizIndex];
-            if (!item) return;
-            speakText(quizKind === "word" ? item.word : item.answer);
-        });
+    // Event wiring
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "browser") renderBrowser();
+      };
+    });
 
-        $("btn-quiz-next").addEventListener("click", () => {
-            if (quizIndex + 1 < quizItems.length) {
-                quizIndex++;
-                renderQuizQuestion();
-            } else {
-                showStatus(`Quiz finished! Score: ${quizCorrect} correct, ${quizWrong} wrong.`, "success");
-                switchScreen("missions");
-            }
-        });
+    const syncControls = () => {
+      state.sourceLang = document.getElementById("sourceLangSelect").value;
+      state.targetLang = document.getElementById("targetLangSelect").value;
+      state.aiProvider = document.getElementById("aiProviderSelect").value;
+      state.focusMode = document.getElementById("focusModeSelect").value;
+      state.category = document.getElementById("categorySelect").value;
+      state.quizMode = document.getElementById("quizModeSelect").value;
+      state.includePresentPerfect = document.getElementById("presentPerfectToggle").checked;
+      saveState();
+      buildQuestion();
+      renderBrowser();
+    };
 
-        $("select-source-lang").addEventListener("change", () => {
-            state.sourceLang = $("select-source-lang").value;
-            saveState();
-            updateLanguageUI();
-        });
+    ["sourceLangSelect", "targetLangSelect", "aiProviderSelect", "focusModeSelect", "categorySelect", "quizModeSelect", "presentPerfectToggle"]
+      .forEach(id => document.getElementById(id).addEventListener("change", syncControls));
 
-        $("select-target-lang").addEventListener("change", () => {
-            state.targetLang = $("select-target-lang").value;
-            saveState();
-            updateLanguageUI();
-        });
+    document.getElementById("studySetSelect").addEventListener("change", e => {
+      state.activeSetId = e.target.value;
+      saveState();
+      renderSetSelectors();
+      buildQuestion();
+    });
 
-        $("toggle-present-perfect").addEventListener("change", () => {
-            state.includePresentPerfect = $("toggle-present-perfect").checked;
-            saveState();
-            renderMissions();
-            renderTensesBrowser();
-        });
+    document.getElementById("newQuestionBtn").onclick = buildQuestion;
 
-        $("form-create-set").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const name = $("new-set-name").value.trim();
-            if (!name) return;
-            const newSet = { id: "set-" + Date.now(), name, archived: false, cards: [] };
-            state.sets.push(newSet);
-            state.activeSetId = newSet.id;
-            $("new-set-name").value = "";
-            saveState();
-            renderSetsManager();
-            renderMissions();
-            showStatus(`Created set "${name}".`, "success");
-        });
+    document.getElementById("createSetBtn").onclick = () => {
+      const name = document.getElementById("newSetNameInput").value.trim();
+      if (!name) return;
+      const newPack = { id: "set-" + Date.now(), name, archived: false, cards: [] };
+      state.packs.push(newPack);
+      state.activeSetId = newPack.id;
+      document.getElementById("newSetNameInput").value = "";
+      saveState();
+      renderSetSelectors();
+      showToast("Set created");
+    };
 
-        $("btn-archive-set").addEventListener("click", () => {
-            const active = getActiveSet();
-            active.archived = true;
-            saveState();
-            renderSetsManager();
-            renderMissions();
-            showStatus(`Archived "${active.name}".`, "info");
-        });
+    document.getElementById("setsList").addEventListener("click", e => {
+      const activeId = e.target.dataset.setActive;
+      const archiveId = e.target.dataset.toggleArchive;
+      if (activeId) {
+        state.activeSetId = activeId;
+        const pack = state.packs.find(p => p.id === activeId);
+        if (pack) pack.archived = false;
+        saveState();
+        renderSetSelectors();
+        buildQuestion();
+      }
+      if (archiveId) {
+        const pack = state.packs.find(p => p.id === archiveId);
+        if (pack) pack.archived = !pack.archived;
+        saveState();
+        renderSetSelectors();
+        buildQuestion();
+      }
+    });
 
-        $("btn-export-json").addEventListener("click", () => {
-            const active = getActiveSet();
-            const blob = new Blob([JSON.stringify(active.cards, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `${active.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        });
+    document.getElementById("splitSetsBtn").onclick = splitIntoSets;
 
-        $("btn-bulk-import").addEventListener("click", () => {
-            const raw = $("bulk-import-text").value.trim();
-            if (!raw) return;
-            importJsonText(raw);
-        });
+    document.getElementById("exportAllBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), packs: state.packs }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "all_sets_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported all_sets_backup.json");
+    };
 
-        $("input-upload-json").addEventListener("change", (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => importJsonText(String(reader.result || ""));
-            reader.readAsText(file);
-            e.target.value = "";
-        });
+    document.getElementById("archiveInactiveBtn").onclick = () => {
+      state.packs.forEach(p => { if (p.id !== state.activeSetId) p.archived = true; });
+      saveState();
+      renderSetSelectors();
+      buildQuestion();
+      showToast("Archived inactive sets");
+    };
 
-        $("form-add-item").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const active = getActiveSet();
-            const word = $("add-word").value.trim();
-            const meaning = $("add-meaning").value.trim();
-            if (!word || !meaning) return;
+    document.getElementById("deleteArchivedBtn").onclick = () => {
+      state.packs = state.packs.filter(p => !p.archived);
+      if (!state.packs.length) state.packs = structuredClone(STARTER_PACKS);
+      saveState();
+      renderSetSelectors();
+      buildQuestion();
+      showToast("Deleted archived sets");
+    };
 
-            const exEn = $("add-example-en").value.trim();
-            const exTr = $("add-example-tr").value.trim();
-            const tenses = {};
-            if (exEn) {
-                tenses.simplePresent = { en: exEn, tr: exTr };
-            }
+    document.getElementById("clearAllBtn").onclick = () => {
+      if (!confirm("Clear all cards and reset to starter set?")) return;
+      state.packs = structuredClone(STARTER_PACKS);
+      state.activeSetId = state.packs[0].id;
+      saveState();
+      renderSetSelectors();
+      buildQuestion();
+      showToast("Cleared all cards");
+    };
 
-            active.cards.push({
-                word,
-                meaning,
-                scenario: $("add-scenario").value,
-                tenses
-            });
+    document.getElementById("importJsonBtn").onclick = () => {
+      try {
+        importAllSetsFromText(document.getElementById("importJsonArea").value);
+      } catch (err) {
+        showToast("JSON error: " + err.message);
+      }
+    };
 
-            e.target.reset();
-            saveState();
-            renderSetsManager();
-            renderMissions(true);
-            showStatus(`Added "${word}" to active set.`, "success");
-        });
+    document.getElementById("importFileInput").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("importJsonArea").value = String(reader.result || "");
+        try {
+          importAllSetsFromText(String(reader.result || ""));
+        } catch (err) {
+          showToast("JSON error: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
 
-        $("btn-clear-cards").addEventListener("click", () => {
-            const active = getActiveSet();
-            if (active.cards.length === 0) return;
-            openConfirm("Clear All Cards", `Remove all ${active.cards.length} words from "${active.name}"?`, () => {
-                active.cards = [];
-                saveState();
-                renderSetsManager();
-                renderMissions();
-                showStatus("All cards cleared from active set.", "info");
-            });
-        });
+    // Initial hydrate
+    document.getElementById("sourceLangSelect").value = state.sourceLang;
+    document.getElementById("targetLangSelect").value = state.targetLang;
+    document.getElementById("aiProviderSelect").value = state.aiProvider;
+    document.getElementById("focusModeSelect").value = state.focusMode;
+    document.getElementById("categorySelect").value = state.category;
+    document.getElementById("quizModeSelect").value = state.quizMode;
+    document.getElementById("presentPerfectToggle").checked = state.includePresentPerfect;
 
-        $("btn-delete-all-archived").addEventListener("click", () => {
-            const count = state.sets.filter((s) => s.archived).length;
-            if (count === 0) return;
-            openConfirm("Delete All Archived Sets", `Permanently delete ${count} archived set(s)?`, () => {
-                state.sets = state.sets.filter((s) => !s.archived);
-                saveState();
-                renderSetsManager();
-                showStatus("All archived sets deleted.", "info");
-            });
-        });
-
-        $("confirm-cancel").addEventListener("click", closeConfirm);
-        $("confirm-ok").addEventListener("click", () => {
-            const fn = pendingConfirmAction;
-            closeConfirm();
-            if (fn) fn();
-        });
-
-        // Init
-        renderMissions();
-    </script>
+    updateStats();
+    renderSetSelectors();
+    buildQuestion();
+  </script>
 </body>
 </html>
